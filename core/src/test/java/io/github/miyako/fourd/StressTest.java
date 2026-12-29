@@ -161,6 +161,9 @@ class StressTest {
         long[] kilobytes = output.lines().filter(line -> line.startsWith("KB "))
                 .mapToLong(line -> Long.parseLong(line.substring(3))).toArray();
         assertEquals(MemoryLoop.ROUNDS, kilobytes.length, output);
+        if (System.getenv("LD_PRELOAD") != null) {
+            return; // AddressSanitizer keeps freed memory; the size is checked in the runs without it
+        }
         assertTrue(kilobytes[kilobytes.length - 1] - kilobytes[2] < 5_000, output);
     }
 }
