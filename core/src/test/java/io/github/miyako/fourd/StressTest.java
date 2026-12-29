@@ -148,7 +148,7 @@ class StressTest {
     @Test
     void memoryIsStable() throws Exception {
         List<String> command = new ArrayList<>(List.of(
-                Paths.get(System.getProperty("java.home"), "bin", "java").toString(), "-Xmx48m", "-XX:+UseSerialGC", // the default one takes and returns megabytes
+                Paths.get(System.getProperty("java.home"), "bin", "java").toString(), "-Xmx48m", "-XX:+UseSerialGC", "-XX:TieredStopAtLevel=1", // the JVM itself takes megabytes otherwise
                 "-cp", System.getProperty("java.class.path")));
         String library = System.getProperty("fourd.native.path");
         if (library != null) {
