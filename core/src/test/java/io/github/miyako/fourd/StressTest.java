@@ -138,6 +138,7 @@ class StressTest {
                 if (random.nextInt(200) == 0) {
                     System.gc();
                 }
+                Thread.sleep(20); /* or the system runs out of ports */
             });
         }
     }
