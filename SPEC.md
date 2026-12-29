@@ -19,9 +19,9 @@ Not in 0.1: updatable or scrollable results, `CallableStatement`, XA, generated 
 ## 3. Architecture
 
 - `core`: Java, package `io.github.miyako.fourd`, module `io.github.miyako.fourd.jdbc`.
-- `native`: a C layer over **JNI**. DBeaver, Spark and Metabase run on Java 11 to 21, where the Foreign Function API is missing or a preview, so JNI is the base. Fetches copy one page into a direct buffer that Java decodes; there is no JNI call per cell.
+- `native`: a C layer over **JNI**. DBeaver, Spark and Metabase run on Java 11 to 21, where the Foreign Function API is missing or a preview, so JNI is the base. A page crosses into Java as one `byte[]`, which Java decodes; there is no JNI call per cell. (Not a direct buffer: an array is freed by the collector and cannot be read after the connection has gone.)
 - The JAR contains the native library for `osx-aarch64, osx-x86_64, windows-x86_64, linux-x86_64, linux-aarch64`. It is unpacked to a directory only the user can read, under a name with its SHA-256, and checked before loading. `-Dfourd.native.path=` replaces it. The native access flag that newer Java versions warn about is documented, and `Enable-Native-Access` is in the manifest.
-- The same JAR loaded twice in different class loaders (as DBeaver and Tomcat do) must work: the unpacked name differs per loader.
+- The same JAR loaded twice in different class loaders (as DBeaver and Tomcat do) must work: each loader unpacks into a directory of its own.
 - Gradle, with a CMake step. No runtime dependencies.
 
 ## 4. Connection
@@ -51,15 +51,17 @@ URL `jdbc:fourd://host[:port]/[?key=value&…]` with `user, password, connectTim
 | Date | DATE | java.sql.Date | LocalDate, LocalDateTime |
 | Time | TIME | java.sql.Time; over 24 h an SQLDataException, text still works | LocalTime, Duration |
 | BLOB, Picture | LONGVARBINARY | byte[] | Blob, InputStream |
-| Object | LONGVARBINARY, or LONGVARCHAR with `objectsAsJson` where possible | byte[] | |
+| Object | LONGVARBINARY, or LONGVARCHAR with `objectsAsJson` (decoded in Java, see A.3) | byte[] | |
 
 An empty 4D date is NULL. Dates never pass through a time zone. The conversion table of the JDBC specification is implemented for the rest, with `SQLDataException` where a value does not fit. Column lookup by label ignores case.
+
+**Transactions.** 4D rolls a transaction back when a statement in it fails, and commits later statements one by one (A.3). After a failure the driver therefore refuses statements with 25P02 until `rollback()`; `commit()` throws 40000. `START TRANSACTION` is sent before the first statement, not by `setAutoCommit(false)`.
 
 Exceptions are the standard subclasses (`SQLSyntaxErrorException`, `SQLIntegrityConstraintViolationException`, `SQLNonTransientConnectionException`, `SQLTimeoutException`, …) with SQLState and 4D's number as vendor code.
 
 ## 6. SQL and metadata
 
-- `getIdentifierQuoteString()` returns one string for both ends, and 4D needs `[` and `]`. It reports `"`, and the driver rewrites `"name"` to `[name]` outside strings and comments. `nativeSQL` shows the result. JDBC escapes `{d} {t} {ts} {fn} {oj} {escape}`.
+- `getIdentifierQuoteString()` returns one string for both ends, and 4D needs `[` and `]`. It reports `"`, and the driver rewrites `"name"` to `[name]` outside strings and comments. `nativeSQL` shows the result. JDBC escapes `{d} {t} {ts} {fn} {oj} {escape}`; 4D knows `d`, `ts` and `oj` itself, the driver rewrites the others.
 - `ResultSetMetaData` before execution is available only for a plain SELECT without parameters, through `LIMIT 0` if 4D answers that with metadata; otherwise `null`, as JDBC allows.
 - `setMaxRows` is applied on the client by not fetching further pages; `setFetchSize` is the page size.
 - `DatabaseMetaData`: tables, columns, primary, imported, exported and cross keys, index info, type info, functions, and every `supports…` method answered from a verified fact. No catalogues or schemas.
@@ -67,7 +69,7 @@ Exceptions are the standard subclasses (`SQLSyntaxErrorException`, `SQLIntegrity
 
 ## 7. Tests
 
-JUnit 5 with a replay server in Java. Runs on Java 11, 17, 21 and 25. Class-loader test. HikariCP and Spark's `spark.read.format("jdbc")` as integration tests; Spark needs a `JdbcDialect` for 4D's quoting, delivered as an optional class. By hand, reported as done or not done: DBeaver (with a ready driver definition in the documentation), DataGrip, Metabase.
+JUnit 5 (6 needs Java 17) with a replay server in Java. Runs on Java 11, 17, 21 and 25. Class-loader test. HikariCP and Spark's `spark.read.format("jdbc")` as integration tests; Spark needs a `JdbcDialect` for 4D's quoting, delivered as an optional class. By hand, reported as done or not done: DBeaver (with a ready driver definition in the documentation), DataGrip, Metabase.
 
 ## 8. Distribution
 
@@ -112,7 +114,7 @@ The documentation states plainly that password and data travel unencrypted unles
 
 ## A.3 What is known about 4D
 
-From PDO_4D (tested against 4D 21.2) and tabularis-4d. Confirm each point against the live fixture when the project first depends on it, and correct this file where 4D disagrees.
+From PDO_4D (tested against 4D 21.2) and tabularis-4d. Confirm each point against the live fixture when the project first depends on it, and correct this file where 4D disagrees. Points marked (†) were found or corrected by fourd-jdbc.
 
 **SQL**
 
@@ -121,10 +123,15 @@ From PDO_4D (tested against 4D 21.2) and tabularis-4d. Confirm each point agains
 - `SELECT … LIMIT n OFFSET m` works. Derived tables (`FROM (SELECT …)`) cannot be parsed. Joins, subqueries in predicates, views and `CAST` exist. Probe anything else before relying on it, and record the result in the repository.
 - Placeholders are `?`. A scanner that rewrites named ones has to skip strings, `[names]`, `--` and `/* */` comments.
 - One statement per request. No generated-key retrieval: there is no equivalent of last insert id.
+- (†) A SELECT needs FROM. No UNION, scalar subquery in the select list, `||`, `!=`, NATURAL JOIN, ORDER BY with an expression or alias. NULLs sort low. `LIMIT 0` returns the columns. Two statements in one request hang the client.
+- (†) `{t '…'}` becomes a date and fails against times; `CAST('…' AS INTERVAL)` works up to 24 h. `{fn}` and `{escape}` are not parsed.
+- (†) `x LEFT OUTER JOIN y ON y.id = x.id + 1` drops the rows without a partner.
 - `COUNT(*)` can be NULL instead of 0 when nothing matches.
 - Transactions: `START TRANSACTION`, `COMMIT TRANSACTION`, `ROLLBACK TRANSACTION`. Isolation levels cannot be chosen. A server has one database; there is no `USE`.
+- (†) **A statement that fails rolls back the innermost open transaction and ends it, without saying so.** Later statements are committed at once, and ROLLBACK does not undo them. Errors in the data of a row (status 0xFF) leave it open. DDL is not undone. LOGOUT and a lost connection roll back. START TRANSACTION can be nested; SAVEPOINT does not exist. Results stay readable after the end of the transaction.
 - Rolling back the first record a table ever had leaves the table unreadable (4D 21.2; a server error, 1220).
-- A `UNIQUE` column in a table without a primary key rejects every insert with 1248; `PRIMARY KEY` works.
+- (†) `CREATE UNIQUE INDEX` is accepted, but duplicates are too, and `_USER_INDEXES` says not unique. `PRIMARY KEY` works.
+- (†) CREATE TABLE knows INT, SMALLINT, BYTE, INT64, REAL, BOOLEAN, VARCHAR(n), TEXT, UUID, TIMESTAMP (a date), INTERVAL (a time), BLOB, PICTURE; NUMERIC becomes INT64. It rejects DECIMAL, CHAR, DATE, TIME, INTEGER, BIGINT, OBJECT, DEFAULT.
 - DDL locks the schema: parallel DDL fails with 1208 or 1167.
 
 **Values**
@@ -139,19 +146,20 @@ From PDO_4D (tested against 4D 21.2) and tabularis-4d. Confirm each point agains
 | Date | `VK_TIME` in the library's naming | Has a time part, normally zero. A zero date (year, month and day 0) is 4D's empty date |
 | Time | `VK_DURATION` | Milliseconds; may exceed 24 h |
 | BLOB, Picture | `VK_BLOB`, `VK_IMAGE` | Bytes. A picture whose format is not requested arrives as NULL |
-| Object | `VK_BLOB_OBJ` | 4D's own binary encoding; `CAST(field AS VARCHAR)` gives JSON |
+| Object | `VK_BLOB_OBJ` | 4D's own binary encoding; `CAST(field AS VARCHAR)` gives JSON. (†) Little endian: tag 0 null, 1 false, 2 true, 3 text (i32 units, UTF-16), 4 double, 5 object (u16 key length, key, value …; 0xFFFF ends it; 0xFFFD: i32 kind `pict` or `blBJ`, i64 size, bytes), 6 collection (i32 count), 8 date (i64 ms; days − 2440587 = Unix day) |
 | (float) | `VK_FLOAT` | Not decoded; report it as unsupported and suggest a CAST |
 
 **Parameters**
 
-- NULL has to be sent with a type 4D accepts in that place; `WHERE x = NULL` is not a match, as in all SQL.
+- (†) A NULL parameter always fails with 1415; NULL has to be written into the statement. `WHERE x = NULL` is not a match, as in all SQL.
+- (†) Empty text for a TEXT column and empty BLOBs are stored as NULL; VARCHAR keeps empty text.
 - 4D does not convert between text and numbers (1108, 1111, 1124). A typed host language sends native types and leaves it at that. A driver that receives everything as text retries with the other type, as PDO_4D does.
-- `IMAGE` and object values cannot be bound. Dates and times are bound as text (`2024-02-29`, `08:30:00`) or as `VK_TIMESTAMP`; test both against 4D and use the one that works everywhere.
+- `IMAGE` and object values cannot be bound. (†) Dates are bound with the token `VK_TIME`, times with `VK_DURATION`; both work everywhere, the latter beyond 24 h. The token `VK_TIMESTAMP` fails with 3006 and puts the connection out of step.
 
 **Catalogue**
 
 - `_USER_TABLES(TABLE_NAME, TEMPORARY, …)`, `_USER_VIEWS(VIEW_NAME, …)`
-- `_USER_COLUMNS(TABLE_NAME, COLUMN_NAME, DATA_TYPE, DATA_LENGTH, NULLABLE, AUTOINCREMENT, AUTOGENERATE, COLUMN_ID)`; DATA_TYPE is 1 BOOLEAN, 3 SMALLINT, 4 INT, 5 INT64, 6 REAL, 7 FLOAT, 8 DATE, 9 TIME, 10 VARCHAR, 12 PICTURE, 14 TEXT, 18 BLOB, 21 OBJECT
+- `_USER_COLUMNS(TABLE_NAME, COLUMN_NAME, DATA_TYPE, DATA_LENGTH, NULLABLE, AUTOINCREMENT, AUTOGENERATE, COLUMN_ID)`; (†) DATA_LENGTH is in bytes, two per character, 0 if unlimited. DATA_TYPE is 1 BOOLEAN, 2 BYTE, 3 SMALLINT, 4 INT, 5 INT64, 6 REAL, 7 FLOAT, 8 DATE, 9 TIME, 10 VARCHAR, 12 PICTURE, 13 UUID, 14 TEXT, 18 BLOB, 21 OBJECT
 - `_USER_CONSTRAINTS(CONSTRAINT_ID, CONSTRAINT_NAME, CONSTRAINT_TYPE, TABLE_NAME, RELATED_TABLE_NAME, DELETE_RULE)`; type P primary, R foreign
 - `_USER_CONS_COLUMNS(CONSTRAINT_ID, TABLE_NAME, COLUMN_NAME, COLUMN_POSITION, RELATED_COLUMN_NAME)`
 - `_USER_INDEXES(INDEX_ID, INDEX_NAME, TABLE_NAME, UNIQUENESS)`, `_USER_IND_COLUMNS(INDEX_ID, TABLE_NAME, COLUMN_NAME, COLUMN_POSITION)`
@@ -162,14 +170,16 @@ From PDO_4D (tested against 4D 21.2) and tabularis-4d. Confirm each point agains
 | --- | --- | --- |
 | 1101 / 1102 | 42S02 / 42S22 | No such table / column |
 | 1105 | 28000 at login; alias clash (42000) in a statement | |
-| 1108, 1111, 1124 | HY004, HY105, HY004 | Incompatible types |
+| 1108, 1111, 1124 | HY004, HY105, HY004; 42804 in fourd-jdbc, so that JDBC's class is SQLSyntaxErrorException | Incompatible types |
 | 1110 | 07002 | Wrong number of parameters |
 | 1113 | 22012 | Division by zero |
 | 1134 | 23000 | Column does not allow NULL |
 | 1136 | 42S01 | Table exists |
-| 1203 | HYC00 | Not implemented by 4D |
+| 1203 | HYC00; 0A000 in fourd-jdbc | Not implemented by 4D |
 | 1214 | 22003 | Out of range |
-| 1248 | 23000 | Duplicate value |
+| 1248 | 23000 | Duplicate value; (†) also NULL in a mandatory column and a broken reference |
+| 1221, 1209, 1208, 1167 | 55006 | (†) Record, table or structure locked |
+| 1501, 1503 | 22007 | (†) Text is not a date or time |
 | 1301 | 42000 | Syntax error, often a reserved word that needs brackets |
 | none (library −1) | 08001 / 08S01 | Cannot connect / connection lost. After 08S01 the connection is unusable |
 

@@ -1,0 +1,8 @@
+C 001 LOGIN\r\nUSER-NAME-BASE64:RGVzaWduZXI=\r\nUSER-PASSWORD-BASE64:\r\nPREFERRED-IMAGE-TYPES:\r\nREPLY-WITH-BASE64-TEXT:Y\r\nPROTOCOL-VERSION:13.0\r\n\r\n
+S 001 OK\r\nServer-Version:13.0\r\nServer-Name:4D SQL Server\r\nProtocol-Version:13.0\r\nSession-ID:CC3988A3CC8F43B8963063F6EBDD0CE4\r\nMessage:Welcome to 4D SQL Server!\r\n\r\n
+C 002 EXECUTE-STATEMENT\r\nSTATEMENT-BASE64:U0VMRUNUIGxhYmVsIEZST00gVHlwZXMgV0hFUkUgSUQgPSAx\r\nOutput-Mode:release\r\nFIRST-PAGE-SIZE:100\r\n\r\n
+S 002 OK\r\nStatement-ID:1227\r\nCommand-Count:1\r\nResult-Type:Result-Set \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_STRING \r\nColumn-Aliases-Base64:W0xBQkVMXSA=\r\nColumn-Updateability: Y\r\nRow-Count-Sent:1\r\n\r\n1\000\000\000\0001\374\377\377\377s\000e\000e\000d\000
+C 003 CLOSE-STATEMENT\r\nSTATEMENT-ID:1227\r\n\r\n
+S 003 OK\r\n\r\n
+C 004 LOGOUT\r\n\r\n
+S 004 OK\r\n\r\n

@@ -1,0 +1,70 @@
+name: Test a JAR
+
+# The packed JAR on five platforms and four versions of Java.
+on:
+  workflow_call:
+    inputs:
+      artifact:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: 'Linux x86_64', runner: ubuntu-24.04 }
+          - { name: 'Linux arm64', runner: ubuntu-24.04-arm }
+          - { name: 'macOS arm64', runner: macos-latest }
+          - { name: 'macOS x86_64', runner: macos-15-intel }
+          - { name: 'Windows x64', runner: windows-2022 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The last one is JAVA_HOME; the others are JAVA_HOME_<version>_<architecture>.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: |
+            11
+            17
+            25
+            21
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ inputs.artifact }}
+          path: jar
+      - name: Test on Java 11, 17, 21 and 25
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -f jar/*-sources.jar jar/*-javadoc.jar
+          jar=$(ls jar/fourd-jdbc-*.jar)
+          for version in 11 17 21 25; do
+            home=$(env | sed -n "s/^JAVA_HOME_${version}_[A-Za-z0-9]*=//p" | head -1)
+            echo "::group::Java $version: $home"
+            "$home/bin/java" -version
+            ./gradlew --console=plain :core:test "-PdriverJar=$jar" "-PtestJava=$home"
+            echo "::endgroup::"
+          done
+          for version in 11 17 21; do
+            home=$(env | sed -n "s/^JAVA_HOME_${version}_[A-Za-z0-9]*=//p" | head -1)
+            echo "::group::HikariCP and Spark, Java $version"
+            ./gradlew --console=plain :integration:test "-PdriverJar=$jar" "-PtestJava=$home"
+            echo "::endgroup::"
+          done
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reports-${{ inputs.artifact }}-${{ matrix.runner }}
+          path: |
+            */build/reports/tests
+            **/hs_err_pid*.log

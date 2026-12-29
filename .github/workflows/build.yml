@@ -1,0 +1,172 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  pull_request:
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  native-linux:
+    name: Native, Linux ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+            digest: sha256:277f0f39fe27975b3e40beaab66f459089f574bd0429b84baa319052a9fada8a
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+            digest: sha256:26d6f1dc5123defd732bff3c3684b6b641176f73f1fedd14bf232193169de671
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      # glibc 2.28, old enough for every current distribution
+      - name: Build
+        env:
+          IMAGE: quay.io/pypa/manylinux_2_28_${{ matrix.arch }}@${{ matrix.digest }}
+        run: |
+          docker run --rm -v "$PWD:/src:ro" -v "$PWD/dist:/out" -v "$JAVA_HOME:/jdk:ro" -e JAVA_HOME=/jdk "$IMAGE" bash -c "
+            set -e
+            dnf -q -y install perl-core perl-IPC-Cmd >/dev/null
+            /src/scripts/build-openssl.sh /openssl
+            /src/scripts/build-native.sh /out /openssl"
+          ldd dist/*/libfourd_jdbc.so
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-linux-${{ matrix.arch }}
+          path: dist
+          if-no-files-found: error
+
+  # Both on an Intel machine, as those with Apple silicon are scarce.
+  native-macos:
+    name: Native, macOS
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build
+        run: |
+          set -euo pipefail
+          for arch in arm64 x86_64; do
+            scripts/build-openssl.sh "$RUNNER_TEMP/openssl-$arch" $arch
+            scripts/build-native.sh dist "$RUNNER_TEMP/openssl-$arch" $arch
+          done
+          file dist/*/*
+          otool -L dist/*/*
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-macos
+          path: dist
+          if-no-files-found: error
+
+  native-windows:
+    name: Native, Windows
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          & "$env:VCPKG_INSTALLATION_ROOT/vcpkg.exe" install openssl:x64-windows-static
+          $openssl = "$env:VCPKG_INSTALLATION_ROOT/installed/x64-windows-static" -replace '\\', '/'
+          cmake -S native -B build/native -A x64 "-DJAVA_HOME=$($env:JAVA_HOME -replace '\\', '/')" "-DOPENSSL_ROOT_DIR=$openssl"
+          cmake --build build/native --config Release --target fourd_jdbc --parallel 4
+          New-Item -ItemType Directory dist/windows-x86_64 | Out-Null
+          Copy-Item build/native/Release/fourd_jdbc.dll dist/windows-x86_64
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-windows
+          path: dist
+          if-no-files-found: error
+
+  jar:
+    name: JAR
+    needs: [native-linux, native-macos, native-windows]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: native-*
+          merge-multiple: true
+          path: stage
+      - name: Pack
+        run: |
+          set -euo pipefail
+          test "$(find stage -name '*fourd_jdbc.*' | wc -l)" -eq 5
+          ./gradlew --console=plain :core:assemble -PnativeDir=stage
+          unzip -l core/build/libs/fourd-jdbc-?.*.?.jar | grep native
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: jar
+          path: core/build/libs/*.jar
+          if-no-files-found: error
+
+  test:
+    needs: jar
+    uses: ./.github/workflows/test.yml
+    with:
+      artifact: jar
+
+  sanitizers:
+    name: ASan and UBSan
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build
+        run: |
+          set -euo pipefail
+          scripts/build-openssl.sh "$RUNNER_TEMP/openssl"
+          cmake -S native -B build/asan -DSANITIZE=ON -DOPENSSL_ROOT_DIR="$RUNNER_TEMP/openssl"
+          cmake --build build/asan --target fourd_jdbc --parallel 4
+      - name: Test
+        run: |
+          ./gradlew --console=plain :core:test -PopensslDir="$RUNNER_TEMP/openssl" \
+            -PnativeLibrary="$PWD/build/asan/libfourd_jdbc.so" -Ppreload="$(gcc -print-file-name=libasan.so)"
