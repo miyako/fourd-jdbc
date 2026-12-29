@@ -120,7 +120,7 @@ Exceptions are of the standard subclasses of `SQLException`. `getErrorCode()` is
 
 4D has no request to cancel a statement. `Statement.cancel`, `setQueryTimeout` and `Connection.abort` therefore close the connection. The server may still finish the statement.
 
-With version 2.0.0 of SQLlib_4D an error in the data of a row, such as a division by zero, also ends the connection.
+An error in the data of a row, such as a division by zero, ends the result, but neither the connection nor the transaction.
 
 ## Limits
 

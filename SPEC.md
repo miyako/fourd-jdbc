@@ -97,7 +97,7 @@ Accepted when: the suite passes on all five platforms and four Java versions fro
 - New code is written from scratch under the MIT licence, "Copyright (c) 2026 Keisuke Miyako". Code is not copied from other drivers. `THIRD_PARTY_NOTICES.md` covers SQLlib_4D and, in binaries, OpenSSL.
 - [PDO_4D](https://github.com/miyako/PDO_4D) (MIT, same owner) is the reference implementation for behaviour, tests, build scripts and release workflow. Read it first; its solutions may be reused.
 
-- (†) SQLlib_4D 2.0.0 connects with `select()`. In a process with 1024 or more open files that writes past the end of the `fd_set`. fourd-jdbc therefore opens the socket itself, with `poll()`.
+- (†) SQLlib_4D 2.0.1 connects with `select()`. In a process with 1024 or more open files that writes past the end of the `fd_set`. fourd-jdbc therefore opens the socket itself, with `poll()`.
 
 ## A.2 Connection settings, the same in every sibling
 

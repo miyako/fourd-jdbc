@@ -12,6 +12,8 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLDataException;
 import java.sql.SQLException;
+import java.sql.Statement;
+import java.sql.ResultSet;
 import java.sql.SQLIntegrityConstraintViolationException;
 import java.sql.SQLInvalidAuthorizationSpecException;
 import java.sql.SQLSyntaxErrorException;
@@ -37,6 +39,32 @@ class ErrorTest extends RecordedTest {
         fails(SQLIntegrityConstraintViolationException.class, "23000", 1248, "INSERT INTO t_errors (id, n) VALUES (1, 1)");
         fails(SQLIntegrityConstraintViolationException.class, "23000", 1248, "INSERT INTO t_errors (id) VALUES (2)");
         fails(SQLDataException.class, "22007", 1503, "SELECT id FROM t_errors WHERE CAST('x' AS TIMESTAMP) IS NULL");
+        run("DROP TABLE t_errors");
+    }
+
+    /** The server finds these while it sends rows. The connection and the transaction go on. */
+    @Test
+    void inTheRows() throws Exception {
+        table("t_errors", "id INT PRIMARY KEY, n INT");
+        run("INSERT INTO t_errors (id, n) VALUES (1, 1)");
+        run("INSERT INTO t_errors (id, n) VALUES (2, 0)");
+        db.setAutoCommit(false);
+        run("INSERT INTO t_errors (id, n) VALUES (3, 1)");
+        SQLException e = assertThrows(SQLException.class, () -> {
+            try (Statement s = db.createStatement(); ResultSet r = s.executeQuery("SELECT 10 / n FROM t_errors")) {
+                while (r.next()) {
+                    r.getInt(1);
+                }
+            }
+        });
+        assertEquals("22012 1113", e.getSQLState() + " " + e.getErrorCode(), e.toString());
+        assertTrue(db.isValid(5));
+        db.commit();
+        db.setAutoCommit(true);
+        try (Statement s = db.createStatement(); ResultSet r = s.executeQuery("SELECT COUNT(*) FROM t_errors")) {
+            assertTrue(r.next());
+            assertEquals(3, r.getInt(1));
+        }
         run("DROP TABLE t_errors");
     }
 
