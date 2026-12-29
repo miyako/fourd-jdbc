@@ -48,6 +48,9 @@ void internals_set_page_size(FOURD *cnx, unsigned int rows);
 void internals_disconnect(FOURD *cnx);
 
 /* ---- socket.c ---- */
+/* Connects within the time limit, all addresses of the host together. Returns
+ * INVALID_SOCKET and a message on failure. */
+SOCKET socket_connect(const char *host, unsigned int port, unsigned int milliseconds, char *message, size_t size);
 void socket_set_timeout(SOCKET s, unsigned int milliseconds);
 /* A second handle for the same connection, so that another thread can end the
  * connection without knowing whether the library has closed its own handle. */

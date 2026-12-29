@@ -15,7 +15,7 @@ import java.sql.Statement;
 
 /** Started by {@link StressTest}. Prints the size of the process after each round of queries. */
 final class MemoryLoop {
-    static final int ROUNDS = 5;
+    static final int ROUNDS = 6;
 
     private MemoryLoop() {
     }

@@ -9,13 +9,156 @@
 #endif
 #include "bridge.h"
 
+#include <stdio.h>
+#include <string.h>
+
 #ifdef _WIN32
 # include <windows.h>
+# include <ws2tcpip.h>
+# define LAST_ERROR() WSAGetLastError()
+# define IN_PROGRESS(e) ((e) == WSAEWOULDBLOCK || (e) == WSAEINPROGRESS)
+# define TIMED_OUT WSAETIMEDOUT
 #else
 # include <dlfcn.h>
+# include <errno.h>
+# include <fcntl.h>
+# include <netdb.h>
+# include <netinet/in.h>
+# include <netinet/tcp.h>
 # include <poll.h>
+# include <sys/socket.h>
 # include <sys/time.h>
+# include <time.h>
+# include <unistd.h>
+# define LAST_ERROR() errno
+# define IN_PROGRESS(e) ((e) == EINPROGRESS || (e) == EINTR)
+# define TIMED_OUT ETIMEDOUT
 #endif
+
+static int64_t now_ms(void)
+{
+#ifdef _WIN32
+	return (int64_t)GetTickCount64();
+#else
+	struct timespec t;
+
+	clock_gettime(CLOCK_MONOTONIC, &t);
+	return (int64_t)t.tv_sec * 1000 + t.tv_nsec / 1000000;
+#endif
+}
+
+static int set_blocking(SOCKET s, int blocking)
+{
+#ifdef _WIN32
+	u_long mode = !blocking;
+
+	return ioctlsocket(s, FIONBIO, &mode) == 0;
+#else
+	int flags = fcntl(s, F_GETFL, 0);
+
+	return flags >= 0 && fcntl(s, F_SETFL, blocking ? flags & ~O_NONBLOCK : flags | O_NONBLOCK) == 0;
+#endif
+}
+
+/* Waits for the end of a connect(): 0, or the error. */
+static int wait_connected(SOCKET s, int64_t deadline)
+{
+	int error = 0;
+	socklen_t size = sizeof(error);
+	int ready;
+
+#ifdef _WIN32
+	/* WSAPoll() of older versions does not report a refused connection. An
+	 * fd_set is a list here, so the value of the handle does not matter. */
+	fd_set writable, failed;
+	struct timeval t;
+	int64_t left = deadline - now_ms();
+
+	if (left < 0) {
+		left = 0;
+	}
+	FD_ZERO(&writable);
+	FD_ZERO(&failed);
+	FD_SET(s, &writable);
+	FD_SET(s, &failed);
+	t.tv_sec = (long)(left / 1000);
+	t.tv_usec = (long)(left % 1000 * 1000);
+	ready = select(0, NULL, &writable, &failed, &t);
+#else
+	do {
+		struct pollfd p = {0};
+		int64_t left = deadline - now_ms();
+
+		p.fd = s;
+		p.events = POLLOUT;
+		ready = poll(&p, 1, left < 0 ? 0 : left > 1000000000 ? 1000000000 : (int)left);
+	} while (ready < 0 && errno == EINTR);
+#endif
+	if (ready == 0) {
+		return TIMED_OUT;
+	}
+	if (ready < 0 || getsockopt(s, SOL_SOCKET, SO_ERROR, (char *)&error, &size) != 0) {
+		return LAST_ERROR();
+	}
+	return error;
+}
+
+SOCKET socket_connect(const char *host, unsigned int port, unsigned int milliseconds, char *message, size_t size)
+{
+	struct addrinfo hints = {0}, *addresses = NULL, *a;
+	int64_t deadline = now_ms() + milliseconds + 1; /* now_ms() rounds down */
+	char service[16];
+	int error;
+
+	hints.ai_family = AF_UNSPEC;
+	hints.ai_socktype = SOCK_STREAM;
+	hints.ai_protocol = IPPROTO_TCP;
+	snprintf(service, sizeof(service), "%u", port);
+	error = getaddrinfo(host, service, &hints, &addresses);
+	if (error != 0) {
+#ifdef _WIN32
+		snprintf(message, size, "cannot resolve %s (error %d)", host, error);
+#else
+		snprintf(message, size, "cannot resolve %s: %s", host, gai_strerror(error));
+#endif
+		return INVALID_SOCKET;
+	}
+	for (a = addresses; a; a = a->ai_next) {
+		SOCKET s = socket(a->ai_family, a->ai_socktype, a->ai_protocol);
+		int one = 1;
+
+		if (s == INVALID_SOCKET) {
+			error = LAST_ERROR();
+			continue;
+		}
+#ifndef _WIN32
+		fcntl(s, F_SETFD, FD_CLOEXEC);
+#endif
+		error = set_blocking(s, 0) ? 0 : LAST_ERROR();
+		if (!error && connect(s, a->ai_addr, (socklen_t)a->ai_addrlen) != 0) {
+			error = LAST_ERROR();
+			if (IN_PROGRESS(error)) {
+				error = wait_connected(s, deadline);
+			}
+		}
+		if (!error && !set_blocking(s, 1)) {
+			error = LAST_ERROR();
+		}
+		if (!error) {
+			setsockopt(s, IPPROTO_TCP, TCP_NODELAY, (const char *)&one, sizeof(one));
+			freeaddrinfo(addresses);
+			return s;
+		}
+		closesocket(s);
+	}
+	freeaddrinfo(addresses);
+	if (error == TIMED_OUT) {
+		snprintf(message, size, "cannot connect to %s:%u in time (socket error 10060)", host, port);
+	} else {
+		snprintf(message, size, "cannot connect to %s:%u (socket error %d)", host, port, error);
+	}
+	return INVALID_SOCKET;
+}
 
 void socket_set_timeout(SOCKET s, unsigned int milliseconds)
 {

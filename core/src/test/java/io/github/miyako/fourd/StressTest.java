@@ -83,6 +83,7 @@ class StressTest {
                 ResultSet r = result.get();
                 int what = random.nextInt(1000);
                 if (c.isClosed() || what < 3) {
+                    Thread.sleep(5); /* not hundreds of connections at once */
                     Connection fresh = DriverManager.getConnection(server.url());
                     Connection old = connection.getAndSet(fresh);
                     if (random.nextBoolean()) {
@@ -143,11 +144,11 @@ class StressTest {
         }
     }
 
-    /** Some thousand queries do not make the process grow. In a process of its own, with a small heap. */
+    /** Once the JVM has warmed up, some thousand queries do not make the process grow. In a process of its own, with a small heap. */
     @Test
     void memoryIsStable() throws Exception {
         List<String> command = new ArrayList<>(List.of(
-                Paths.get(System.getProperty("java.home"), "bin", "java").toString(), "-Xmx48m",
+                Paths.get(System.getProperty("java.home"), "bin", "java").toString(), "-Xmx48m", "-XX:+UseSerialGC", // the default one takes and returns megabytes
                 "-cp", System.getProperty("java.class.path")));
         String library = System.getProperty("fourd.native.path");
         if (library != null) {
@@ -160,6 +161,6 @@ class StressTest {
         long[] kilobytes = output.lines().filter(line -> line.startsWith("KB "))
                 .mapToLong(line -> Long.parseLong(line.substring(3))).toArray();
         assertEquals(MemoryLoop.ROUNDS, kilobytes.length, output);
-        assertTrue(kilobytes[kilobytes.length - 1] - kilobytes[1] < 15_000, output);
+        assertTrue(kilobytes[kilobytes.length - 1] - kilobytes[2] < 5_000, output);
     }
 }

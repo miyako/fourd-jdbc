@@ -83,7 +83,8 @@ static jbyteArray send_ok(JNIEnv *env)
 /* Errors                                                                   */
 /* ------------------------------------------------------------------------ */
 
-enum { ERROR_LOST = 1, ERROR_TIMEOUT = 2, ERROR_IN_ROWS = 4 };
+/* Not ERROR_…: windows.h has an ERROR_TIMEOUT. */
+enum { FLAG_LOST = 1, FLAG_TIMEOUT = 2, FLAG_IN_ROWS = 4 };
 
 static int starts_with(const char *text, const char *start)
 {
@@ -119,12 +120,12 @@ static jbyteArray send_server_error(JNIEnv *env, session *s)
 	 * error in a cell the rest of the page is left unread. */
 	if (code == -1 || !s->server->connected || (code >= 3000 && code <= 3014 && code != 3005)
 			|| starts_with(message, "server reported an error for")) {
-		flags |= ERROR_LOST;
+		flags |= FLAG_LOST;
 		if (s->read_timeout > 0 && !socket_is_readable(s->abort_socket)) {
-			flags |= ERROR_TIMEOUT;
+			flags |= FLAG_TIMEOUT;
 		}
 	} else if (starts_with(message, "4D SQL server failed to send row")) {
-		flags |= ERROR_IN_ROWS;
+		flags |= FLAG_IN_ROWS;
 	}
 	return send_error(env, code, flags, message);
 }
@@ -393,9 +394,9 @@ jbyteArray NATIVE(connect)(JNIEnv *env, jclass class, jbyteArray host, jint port
 	if (!s || !s->server || !settings.host || !settings.user || !settings.password || !settings.image_types) {
 		answer = send_error(env, 0, 0, "cannot initialize the 4D SQL client library");
 	} else if (internals_connect(s->server, &settings) != FOURD_OK) {
-		answer = send_error(env, s->server->error_code, ERROR_LOST, s->server->error_string);
+		answer = send_error(env, s->server->error_code, FLAG_LOST, s->server->error_string);
 	} else if ((s->abort_socket = socket_duplicate(s->server->socket)) == INVALID_SOCKET) {
-		answer = send_error(env, 0, ERROR_LOST, "cannot duplicate the socket");
+		answer = send_error(env, 0, FLAG_LOST, "cannot duplicate the socket");
 	} else {
 		reply r = {0};
 
@@ -504,7 +505,7 @@ jbyteArray NATIVE(fetch)(JNIEnv *env, jclass class, jlong handle, jint number, j
 		s->results[number - 1] = NULL;
 		if (s->server->error_code == 0) {
 			fourd_free_result(result);
-			return send_error(env, -1, ERROR_LOST, "the server sent fewer rows than it announced");
+			return send_error(env, -1, FLAG_LOST, "the server sent fewer rows than it announced");
 		}
 		{
 			jbyteArray answer = send_server_error(env, s);

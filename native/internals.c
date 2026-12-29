@@ -2,7 +2,9 @@
  * fourd-jdbc - the one file that uses SQLlib_4D's private header.
  *
  * The public API cannot say which picture formats are wanted, change the page
- * size of an open connection, or drop a connection without a logout.
+ * size of an open connection, or drop a connection without a logout. It also
+ * connects with select(), which writes past the end of its fd_set if the
+ * process has 1024 or more files open.
  *
  * Copyright (c) 2026 Keisuke Miyako
  * SPDX-License-Identifier: MIT
@@ -20,12 +22,16 @@ static char *copy_text(const char *text)
 
 static int open_socket(FOURD *cnx, const connect_settings *s)
 {
-	int status = fourd_socket_connect(cnx, s->host, s->port, s->connect_timeout_ms);
+	char message[512];
 
-	if (status == FOURD_OK) {
-		socket_set_timeout(cnx->socket, s->connect_timeout_ms);
+	cnx->socket = socket_connect(s->host, s->port, s->connect_timeout_ms, message, sizeof(message));
+	cnx->connected = cnx->socket != INVALID_SOCKET;
+	if (!cnx->connected) {
+		fourd_set_error(cnx, -1, message);
+		return FOURD_ERROR;
 	}
-	return status;
+	socket_set_timeout(cnx->socket, s->connect_timeout_ms);
+	return FOURD_OK;
 }
 
 /* What fourd_connect_ex() does, with the picture formats of our choice and a

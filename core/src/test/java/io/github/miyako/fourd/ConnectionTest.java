@@ -147,6 +147,25 @@ class ConnectionTest {
         assertTrue(e.getSQLState().equals("08001") || e.getSQLState().equals("HYT01"), e.toString());
     }
 
+    /** select() could not cope with a descriptor beyond 1023. */
+    @Test
+    void manyOpenFiles() throws Exception {
+        java.util.List<java.io.InputStream> files = new java.util.ArrayList<>();
+        try {
+            for (int i = 0; i < 1100; i++) {
+                files.add(new java.io.FileInputStream(System.getProperty("driver.jar")));
+            }
+            try (Connection c = DriverManager.getConnection(server.url());
+                    ResultSet r = c.createStatement().executeQuery("SELECT ROWS 3")) {
+                assertTrue(r.next());
+            }
+        } finally {
+            for (java.io.InputStream file : files) {
+                file.close();
+            }
+        }
+    }
+
     @Test
     void aServerThatNeverAnswersTheLogin() throws Exception {
         try (java.net.ServerSocket silent = new java.net.ServerSocket(0, 5, java.net.InetAddress.getByName("127.0.0.1"))) {

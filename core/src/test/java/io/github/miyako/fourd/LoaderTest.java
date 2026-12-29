@@ -29,6 +29,8 @@ class LoaderTest {
     /** As in Tomcat or DBeaver. */
     @Test
     void twoClassLoaders() throws Exception {
+        org.junit.jupiter.api.Assumptions.assumeTrue(System.getProperty("fourd.native.path") == null,
+                "the JVM loads one file in one class loader only");
         try (FakeServer server = new FakeServer()) {
             Class<?> last = null;
             for (int i = 0; i < 3; i++) {

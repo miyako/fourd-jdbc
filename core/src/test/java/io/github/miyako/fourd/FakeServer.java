@@ -41,6 +41,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 public final class FakeServer implements Closeable {
     private final ServerSocket listener;
+    private final Thread acceptor;
     private final Set<Socket> clients = ConcurrentHashMap.newKeySet();
     public final AtomicInteger connections = new AtomicInteger();
     /** Results that were opened and not closed. */
@@ -48,7 +49,7 @@ public final class FakeServer implements Closeable {
 
     public FakeServer() throws IOException {
         listener = new ServerSocket(0, 200, InetAddress.getByName("127.0.0.1"));
-        start(() -> {
+        acceptor = start(() -> {
             while (true) {
                 Socket client = listener.accept();
                 client.setTcpNoDelay(true);
@@ -56,13 +57,29 @@ public final class FakeServer implements Closeable {
                 clients.add(client);
                 start(() -> {
                     try (Socket socket = client) {
-                        serve(socket);
+                        try {
+                            serve(socket);
+                        } finally {
+                            if (gone(socket)) {
+                                socket.setSoLinger(true, 0); // a reset, or its port stays taken for a minute
+                            }
+                        }
                     } finally {
                         clients.remove(client);
                     }
                 });
             }
         });
+    }
+
+    /** The client has closed its side. */
+    private static boolean gone(Socket socket) {
+        try {
+            socket.setSoTimeout(1);
+            return socket.getInputStream().read() < 0;
+        } catch (IOException e) {
+            return false;
+        }
     }
 
     public String url() {
@@ -73,7 +90,7 @@ public final class FakeServer implements Closeable {
         void run() throws IOException;
     }
 
-    private static void start(Work work) {
+    private static Thread start(Work work) {
         Thread thread = new Thread(() -> {
             try {
                 work.run();
@@ -83,6 +100,7 @@ public final class FakeServer implements Closeable {
         }, "fake-server");
         thread.setDaemon(true);
         thread.start();
+        return thread;
     }
 
     private static String line(InputStream in) throws IOException {
@@ -229,6 +247,11 @@ public final class FakeServer implements Closeable {
     @Override
     public void close() throws IOException {
         listener.close();
+        try {
+            acceptor.join(10_000); // on Linux it can still accept somebody for a moment
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
         for (Socket client : clients) {
             client.close();
         }
