@@ -84,6 +84,37 @@ final class Sql {
         return false;
     }
 
+    /** Whether the statement could fail after it has changed some rows. */
+    boolean changesSeveralRows() {
+        switch (verb()) {
+            case "UPDATE":
+            case "DELETE":
+                return true;
+            case "INSERT":
+                return contains("SELECT") || hasSeveralRows();
+            default:
+                return false;
+        }
+    }
+
+    /** VALUES (...), (...): only there a comma stands outside of all parentheses. */
+    private boolean hasSeveralRows() {
+        int depth = 0;
+        for (int i = 0; i < text.length();) {
+            int next = skip(text, i);
+            if (next == i) {
+                char c = text.charAt(i);
+                depth += c == '(' ? 1 : c == ')' ? -1 : 0;
+                if (c == ',' && depth == 0) {
+                    return true;
+                }
+                next++;
+            }
+            i = next;
+        }
+        return false;
+    }
+
     static Sql of(String jdbc, boolean processEscapes) throws SQLException {
         if (jdbc == null) {
             throw Errors.of("42000", "The statement is null");

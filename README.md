@@ -89,12 +89,19 @@ In the URL, `jdbc:fourd://host:port/?name=value&…` with special characters per
 - There is no `UNION`, no `SELECT` without `FROM`, no `||`, and no query in the place of a table: `FROM (SELECT …)`. Of these the driver translates only `SELECT * FROM (SELECT …) alias`. Use a view.
 - `COUNT(*)` is NULL instead of 0 if nothing matches; `getInt` returns 0.
 - 4D 21 accepts `CREATE UNIQUE INDEX`, but lets duplicates in. `PRIMARY KEY` works.
+- After an insert that was undone because of a duplicate key, 4D 21 can refuse that key even once the row that had it is deleted.
 - `VARCHAR(n)` cuts off longer text without an error.
 - One statement per call.
 
 ### Transactions
 
 If a statement fails inside a transaction, 4D rolls the transaction back at once, and would commit each later statement by itself. The driver does not let that happen: after a failure every statement throws an exception with SQLSTATE `25P02` until you call `rollback()`, and `commit()` throws an `SQLTransactionRollbackException`.
+
+The same holds for a transaction that you start with `START TRANSACTION` in SQL. With auto-commit on, end it in SQL as well. If transactions are nested, a failure undoes all of them, and each one has to be ended by its own `ROLLBACK TRANSACTION`; with auto-commit off, `rollback()` ends them all.
+
+With auto-commit on, `UPDATE`, `DELETE`, `INSERT ... SELECT` and an `INSERT` of several rows change all of their rows or none. 4D itself would keep the rows it had changed before an error, so the driver puts each of these statements into a transaction of its own. That takes two more short requests: 0.4 ms instead of 0.15 ms for an `UPDATE` of one row on the same computer, more over a network. Many of them are faster within one transaction. In a batch each statement is still on its own.
+
+Should 4D refuse the rollback after a failure, the driver closes the connection, which makes 4D roll back.
 
 A rollback does not undo `CREATE TABLE` and the like. The isolation level is always `READ_COMMITTED`. There are no savepoints.
 

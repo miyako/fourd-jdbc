@@ -1,110 +1,110 @@
 C 001 LOGIN\r\nUSER-NAME-BASE64:RGVzaWduZXI=\r\nUSER-PASSWORD-BASE64:\r\nPREFERRED-IMAGE-TYPES:\r\nREPLY-WITH-BASE64-TEXT:Y\r\nPROTOCOL-VERSION:13.0\r\n\r\n
-S 001 OK\r\nServer-Version:13.0\r\nServer-Name:4D SQL Server\r\nProtocol-Version:13.0\r\nSession-ID:D1F6C820786E4D76BE1BD9403D9CB41F\r\nMessage:Welcome to 4D SQL Server!\r\n\r\n
+S 001 OK\r\nServer-Version:13.0\r\nServer-Name:4D SQL Server\r\nProtocol-Version:13.0\r\nSession-ID:52DA788F121D4BFCAE15370B63911B65\r\nMessage:Welcome to 4D SQL Server!\r\n\r\n
 C 002 EXECUTE-STATEMENT\r\nSTATEMENT-BASE64:U0VMRUNUICogRlJPTSB0X3NwYXJrX291dCBMSU1JVCAw\r\nOutput-Mode:release\r\nFIRST-PAGE-SIZE:100\r\n\r\n
 S 002 ERROR\r\nError-Code:1101\r\nError-Component-Code:1397836883\r\nError-Description:Failed to execute statement.\r\n\r\n
 C 003 EXECUTE-STATEMENT\r\nSTATEMENT-BASE64:Q1JFQVRFIFRBQkxFIHRfc3Bhcmtfb3V0IChbaWRdIElOVCBOT1QgTlVMTCwgW25hbWVdIFRFWFQgLCBbYW1vdW50XSBSRUFMICwgW2ZsYWddIEJPT0xFQU4gLCBbcHJpY2VdIFJFQUwgLCBbYm9ybl0gVElNRVNUQU1QICkg\r\nOutput-Mode:release\r\nFIRST-PAGE-SIZE:100\r\n\r\n
-S 003 OK\r\nStatement-ID:2076\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\001\000\000\000\000\000\000\000
-C 004 CLOSE-STATEMENT\r\nSTATEMENT-ID:2076\r\n\r\n
+S 003 OK\r\nStatement-ID:1311\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\001\000\000\000\000\000\000\000
+C 004 CLOSE-STATEMENT\r\nSTATEMENT-ID:1311\r\n\r\n
 S 004 OK\r\n\r\n
 C 005 LOGOUT\r\n\r\n
 S 005 OK\r\n\r\n
 --
 C 001 LOGIN\r\nUSER-NAME-BASE64:RGVzaWduZXI=\r\nUSER-PASSWORD-BASE64:\r\nPREFERRED-IMAGE-TYPES:\r\nREPLY-WITH-BASE64-TEXT:Y\r\nPROTOCOL-VERSION:13.0\r\n\r\n
-S 001 OK\r\nServer-Version:13.0\r\nServer-Name:4D SQL Server\r\nProtocol-Version:13.0\r\nSession-ID:B38EE0311A584D1687EB463CFBD48BD8\r\nMessage:Welcome to 4D SQL Server!\r\n\r\n
+S 001 OK\r\nServer-Version:13.0\r\nServer-Name:4D SQL Server\r\nProtocol-Version:13.0\r\nSession-ID:BFF29A0C06124C39B4032128CCEBA6B3\r\nMessage:Welcome to 4D SQL Server!\r\n\r\n
 C 002 EXECUTE-STATEMENT\r\nSTATEMENT-BASE64:U1RBUlQgVFJBTlNBQ1RJT04=\r\nOutput-Mode:release\r\nFIRST-PAGE-SIZE:1\r\n\r\n
-S 002 OK\r\nStatement-ID:2077\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\000\000\000\000\000\000\000\000
-C 003 CLOSE-STATEMENT\r\nSTATEMENT-ID:2077\r\n\r\n
+S 002 OK\r\nStatement-ID:1312\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\000\000\000\000\000\000\000\000
+C 003 CLOSE-STATEMENT\r\nSTATEMENT-ID:1312\r\n\r\n
 S 003 OK\r\n\r\n
 C 004 EXECUTE-STATEMENT\r\nSTATEMENT-BASE64:SU5TRVJUIElOVE8gdF9zcGFya19vdXQgKFtpZF0sW25hbWVdLFthbW91bnRdLFtmbGFnXSxbcHJpY2VdLFtib3JuXSkgVkFMVUVTICg/LD8sPyw/LD8sPyk=\r\nOutput-Mode:release\r\nFIRST-PAGE-SIZE:100\r\nPARAMETER-TYPES: VK_LONG VK_STRING VK_REAL VK_BOOLEAN VK_REAL VK_TIME\r\n\r\n1\001\000\000\0001\375\377\377\377o\000n\000e\0001\000\000\000\000\000\000\370?1\001\0001\000\000\000\000\000\200(@1\350\007\002\035\000\000\000\000
-S 004 OK\r\nStatement-ID:2078\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\001\000\000\000\000\000\000\000
-C 005 CLOSE-STATEMENT\r\nSTATEMENT-ID:2078\r\n\r\n
+S 004 OK\r\nStatement-ID:1313\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\001\000\000\000\000\000\000\000
+C 005 CLOSE-STATEMENT\r\nSTATEMENT-ID:1313\r\n\r\n
 S 005 OK\r\n\r\n
 C 006 EXECUTE-STATEMENT\r\nSTATEMENT-BASE64:SU5TRVJUIElOVE8gdF9zcGFya19vdXQgKFtpZF0sW25hbWVdLFthbW91bnRdLFtmbGFnXSxbcHJpY2VdLFtib3JuXSkgVkFMVUVTICg/LE5VTEwsTlVMTCxOVUxMLE5VTEwsTlVMTCk=\r\nOutput-Mode:release\r\nFIRST-PAGE-SIZE:100\r\nPARAMETER-TYPES: VK_LONG\r\n\r\n1\002\000\000\000
-S 006 OK\r\nStatement-ID:2079\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\001\000\000\000\000\000\000\000
-C 007 CLOSE-STATEMENT\r\nSTATEMENT-ID:2079\r\n\r\n
+S 006 OK\r\nStatement-ID:1314\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\001\000\000\000\000\000\000\000
+C 007 CLOSE-STATEMENT\r\nSTATEMENT-ID:1314\r\n\r\n
 S 007 OK\r\n\r\n
 C 008 EXECUTE-STATEMENT\r\nSTATEMENT-BASE64:Q09NTUlUIFRSQU5TQUNUSU9O\r\nOutput-Mode:release\r\nFIRST-PAGE-SIZE:1\r\n\r\n
-S 008 OK\r\nStatement-ID:2080\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\000\000\000\000\000\000\000\000
-C 009 CLOSE-STATEMENT\r\nSTATEMENT-ID:2080\r\n\r\n
+S 008 OK\r\nStatement-ID:1315\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\000\000\000\000\000\000\000\000
+C 009 CLOSE-STATEMENT\r\nSTATEMENT-ID:1315\r\n\r\n
 S 009 OK\r\n\r\n
 C 010 LOGOUT\r\n\r\n
 S 010 OK\r\n\r\n
 --
 C 001 LOGIN\r\nUSER-NAME-BASE64:RGVzaWduZXI=\r\nUSER-PASSWORD-BASE64:\r\nPREFERRED-IMAGE-TYPES:\r\nREPLY-WITH-BASE64-TEXT:Y\r\nPROTOCOL-VERSION:13.0\r\n\r\n
-S 001 OK\r\nServer-Version:13.0\r\nServer-Name:4D SQL Server\r\nProtocol-Version:13.0\r\nSession-ID:EED194699633485F878DB19096BB2148\r\nMessage:Welcome to 4D SQL Server!\r\n\r\n
+S 001 OK\r\nServer-Version:13.0\r\nServer-Name:4D SQL Server\r\nProtocol-Version:13.0\r\nSession-ID:89282DE369B64936884BA88CCA361675\r\nMessage:Welcome to 4D SQL Server!\r\n\r\n
 C 002 EXECUTE-STATEMENT\r\nSTATEMENT-BASE64:U0VMRUNUICogRlJPTSB0X3NwYXJrX291dCBMSU1JVCAw\r\nOutput-Mode:release\r\nFIRST-PAGE-SIZE:100\r\n\r\n
-S 002 OK\r\nStatement-ID:2081\r\nCommand-Count:1\r\nResult-Type:Result-Set \r\nColumn-Count:6 \r\nRow-Count:0 \r\nColumn-Types:VK_LONG VK_TEXT VK_REAL VK_BOOLEAN VK_REAL VK_TIME \r\nColumn-Aliases-Base64:W2lkXSBbbmFtZV0gW2Ftb3VudF0gW2ZsYWddIFtwcmljZV0gW2Jvcm5dIA==\r\nColumn-Updateability: Y Y Y Y Y Y\r\nRow-Count-Sent:0\r\n\r\n
-C 003 CLOSE-STATEMENT\r\nSTATEMENT-ID:2081\r\n\r\n
+S 002 OK\r\nStatement-ID:1316\r\nCommand-Count:1\r\nResult-Type:Result-Set \r\nColumn-Count:6 \r\nRow-Count:0 \r\nColumn-Types:VK_LONG VK_TEXT VK_REAL VK_BOOLEAN VK_REAL VK_TIME \r\nColumn-Aliases-Base64:W2lkXSBbbmFtZV0gW2Ftb3VudF0gW2ZsYWddIFtwcmljZV0gW2Jvcm5dIA==\r\nColumn-Updateability: Y Y Y Y Y Y\r\nRow-Count-Sent:0\r\n\r\n
+C 003 CLOSE-STATEMENT\r\nSTATEMENT-ID:1316\r\n\r\n
 S 003 OK\r\n\r\n
 C 004 LOGOUT\r\n\r\n
 S 004 OK\r\n\r\n
 --
 C 001 LOGIN\r\nUSER-NAME-BASE64:RGVzaWduZXI=\r\nUSER-PASSWORD-BASE64:\r\nPREFERRED-IMAGE-TYPES:\r\nREPLY-WITH-BASE64-TEXT:Y\r\nPROTOCOL-VERSION:13.0\r\n\r\n
-S 001 OK\r\nServer-Version:13.0\r\nServer-Name:4D SQL Server\r\nProtocol-Version:13.0\r\nSession-ID:2C21FDD852224119B12E9C91D203E273\r\nMessage:Welcome to 4D SQL Server!\r\n\r\n
+S 001 OK\r\nServer-Version:13.0\r\nServer-Name:4D SQL Server\r\nProtocol-Version:13.0\r\nSession-ID:E846C28BD965442A8D02F4B0ED1B4304\r\nMessage:Welcome to 4D SQL Server!\r\n\r\n
 C 002 EXECUTE-STATEMENT\r\nSTATEMENT-BASE64:U0VMRUNUICogRlJPTSB0X3NwYXJrX291dCBMSU1JVCAw\r\nOutput-Mode:release\r\nFIRST-PAGE-SIZE:100\r\n\r\n
-S 002 OK\r\nStatement-ID:2082\r\nCommand-Count:1\r\nResult-Type:Result-Set \r\nColumn-Count:6 \r\nRow-Count:0 \r\nColumn-Types:VK_LONG VK_TEXT VK_REAL VK_BOOLEAN VK_REAL VK_TIME \r\nColumn-Aliases-Base64:W2lkXSBbbmFtZV0gW2Ftb3VudF0gW2ZsYWddIFtwcmljZV0gW2Jvcm5dIA==\r\nColumn-Updateability: Y Y Y Y Y Y\r\nRow-Count-Sent:0\r\n\r\n
-C 003 CLOSE-STATEMENT\r\nSTATEMENT-ID:2082\r\n\r\n
+S 002 OK\r\nStatement-ID:1317\r\nCommand-Count:1\r\nResult-Type:Result-Set \r\nColumn-Count:6 \r\nRow-Count:0 \r\nColumn-Types:VK_LONG VK_TEXT VK_REAL VK_BOOLEAN VK_REAL VK_TIME \r\nColumn-Aliases-Base64:W2lkXSBbbmFtZV0gW2Ftb3VudF0gW2ZsYWddIFtwcmljZV0gW2Jvcm5dIA==\r\nColumn-Updateability: Y Y Y Y Y Y\r\nRow-Count-Sent:0\r\n\r\n
+C 003 CLOSE-STATEMENT\r\nSTATEMENT-ID:1317\r\n\r\n
 S 003 OK\r\n\r\n
 C 004 EXECUTE-STATEMENT\r\nSTATEMENT-BASE64:U0VMRUNUICogRlJPTSB0X3NwYXJrX291dCBMSU1JVCAw\r\nOutput-Mode:release\r\nFIRST-PAGE-SIZE:100\r\n\r\n
-S 004 OK\r\nStatement-ID:2083\r\nCommand-Count:1\r\nResult-Type:Result-Set \r\nColumn-Count:6 \r\nRow-Count:0 \r\nColumn-Types:VK_LONG VK_TEXT VK_REAL VK_BOOLEAN VK_REAL VK_TIME \r\nColumn-Aliases-Base64:W2lkXSBbbmFtZV0gW2Ftb3VudF0gW2ZsYWddIFtwcmljZV0gW2Jvcm5dIA==\r\nColumn-Updateability: Y Y Y Y Y Y\r\nRow-Count-Sent:0\r\n\r\n
-C 005 CLOSE-STATEMENT\r\nSTATEMENT-ID:2083\r\n\r\n
+S 004 OK\r\nStatement-ID:1318\r\nCommand-Count:1\r\nResult-Type:Result-Set \r\nColumn-Count:6 \r\nRow-Count:0 \r\nColumn-Types:VK_LONG VK_TEXT VK_REAL VK_BOOLEAN VK_REAL VK_TIME \r\nColumn-Aliases-Base64:W2lkXSBbbmFtZV0gW2Ftb3VudF0gW2ZsYWddIFtwcmljZV0gW2Jvcm5dIA==\r\nColumn-Updateability: Y Y Y Y Y Y\r\nRow-Count-Sent:0\r\n\r\n
+C 005 CLOSE-STATEMENT\r\nSTATEMENT-ID:1318\r\n\r\n
 S 005 OK\r\n\r\n
 C 006 LOGOUT\r\n\r\n
 S 006 OK\r\n\r\n
 --
 C 001 LOGIN\r\nUSER-NAME-BASE64:RGVzaWduZXI=\r\nUSER-PASSWORD-BASE64:\r\nPREFERRED-IMAGE-TYPES:\r\nREPLY-WITH-BASE64-TEXT:Y\r\nPROTOCOL-VERSION:13.0\r\n\r\n
-S 001 OK\r\nServer-Version:13.0\r\nServer-Name:4D SQL Server\r\nProtocol-Version:13.0\r\nSession-ID:FE1A475DBE60485FA0D6DA3D597072CD\r\nMessage:Welcome to 4D SQL Server!\r\n\r\n
+S 001 OK\r\nServer-Version:13.0\r\nServer-Name:4D SQL Server\r\nProtocol-Version:13.0\r\nSession-ID:2BCD84634A1D4B8BB5EC1AEB49195D42\r\nMessage:Welcome to 4D SQL Server!\r\n\r\n
 C 002 EXECUTE-STATEMENT\r\nSTATEMENT-BASE64:U1RBUlQgVFJBTlNBQ1RJT04=\r\nOutput-Mode:release\r\nFIRST-PAGE-SIZE:1\r\n\r\n
-S 002 OK\r\nStatement-ID:2084\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\000\000\000\000\000\000\000\000
-C 003 CLOSE-STATEMENT\r\nSTATEMENT-ID:2084\r\n\r\n
+S 002 OK\r\nStatement-ID:1319\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\000\000\000\000\000\000\000\000
+C 003 CLOSE-STATEMENT\r\nSTATEMENT-ID:1319\r\n\r\n
 S 003 OK\r\n\r\n
 C 004 EXECUTE-STATEMENT\r\nSTATEMENT-BASE64:SU5TRVJUIElOVE8gdF9zcGFya19vdXQgKFtpZF0sW25hbWVdLFthbW91bnRdLFtmbGFnXSxbcHJpY2VdLFtib3JuXSkgVkFMVUVTICg/LD8sPyw/LD8sPyk=\r\nOutput-Mode:release\r\nFIRST-PAGE-SIZE:100\r\nPARAMETER-TYPES: VK_LONG VK_STRING VK_REAL VK_BOOLEAN VK_REAL VK_TIME\r\n\r\n1\001\000\000\0001\375\377\377\377o\000n\000e\0001\000\000\000\000\000\000\370?1\001\0001\000\000\000\000\000\200(@1\350\007\002\035\000\000\000\000
-S 004 OK\r\nStatement-ID:2085\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\001\000\000\000\000\000\000\000
-C 005 CLOSE-STATEMENT\r\nSTATEMENT-ID:2085\r\n\r\n
+S 004 OK\r\nStatement-ID:1320\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\001\000\000\000\000\000\000\000
+C 005 CLOSE-STATEMENT\r\nSTATEMENT-ID:1320\r\n\r\n
 S 005 OK\r\n\r\n
 C 006 EXECUTE-STATEMENT\r\nSTATEMENT-BASE64:SU5TRVJUIElOVE8gdF9zcGFya19vdXQgKFtpZF0sW25hbWVdLFthbW91bnRdLFtmbGFnXSxbcHJpY2VdLFtib3JuXSkgVkFMVUVTICg/LE5VTEwsTlVMTCxOVUxMLE5VTEwsTlVMTCk=\r\nOutput-Mode:release\r\nFIRST-PAGE-SIZE:100\r\nPARAMETER-TYPES: VK_LONG\r\n\r\n1\002\000\000\000
-S 006 OK\r\nStatement-ID:2086\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\001\000\000\000\000\000\000\000
-C 007 CLOSE-STATEMENT\r\nSTATEMENT-ID:2086\r\n\r\n
+S 006 OK\r\nStatement-ID:1321\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\001\000\000\000\000\000\000\000
+C 007 CLOSE-STATEMENT\r\nSTATEMENT-ID:1321\r\n\r\n
 S 007 OK\r\n\r\n
 C 008 EXECUTE-STATEMENT\r\nSTATEMENT-BASE64:Q09NTUlUIFRSQU5TQUNUSU9O\r\nOutput-Mode:release\r\nFIRST-PAGE-SIZE:1\r\n\r\n
-S 008 OK\r\nStatement-ID:2087\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\000\000\000\000\000\000\000\000
-C 009 CLOSE-STATEMENT\r\nSTATEMENT-ID:2087\r\n\r\n
+S 008 OK\r\nStatement-ID:1322\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\000\000\000\000\000\000\000\000
+C 009 CLOSE-STATEMENT\r\nSTATEMENT-ID:1322\r\n\r\n
 S 009 OK\r\n\r\n
 C 010 LOGOUT\r\n\r\n
 S 010 OK\r\n\r\n
 --
 C 001 LOGIN\r\nUSER-NAME-BASE64:RGVzaWduZXI=\r\nUSER-PASSWORD-BASE64:\r\nPREFERRED-IMAGE-TYPES:\r\nREPLY-WITH-BASE64-TEXT:Y\r\nPROTOCOL-VERSION:13.0\r\n\r\n
-S 001 OK\r\nServer-Version:13.0\r\nServer-Name:4D SQL Server\r\nProtocol-Version:13.0\r\nSession-ID:9BDBD8BFE57C4DA3BB93FBAB8F48E001\r\nMessage:Welcome to 4D SQL Server!\r\n\r\n
+S 001 OK\r\nServer-Version:13.0\r\nServer-Name:4D SQL Server\r\nProtocol-Version:13.0\r\nSession-ID:44810346D07D41DD9B94EB2997DF29C0\r\nMessage:Welcome to 4D SQL Server!\r\n\r\n
 C 002 EXECUTE-STATEMENT\r\nSTATEMENT-BASE64:U0VMRUNUICogRlJPTSB0X3NwYXJrX291dCBMSU1JVCAw\r\nOutput-Mode:release\r\nFIRST-PAGE-SIZE:100\r\n\r\n
-S 002 OK\r\nStatement-ID:2088\r\nCommand-Count:1\r\nResult-Type:Result-Set \r\nColumn-Count:6 \r\nRow-Count:0 \r\nColumn-Types:VK_LONG VK_TEXT VK_REAL VK_BOOLEAN VK_REAL VK_TIME \r\nColumn-Aliases-Base64:W2lkXSBbbmFtZV0gW2Ftb3VudF0gW2ZsYWddIFtwcmljZV0gW2Jvcm5dIA==\r\nColumn-Updateability: Y Y Y Y Y Y\r\nRow-Count-Sent:0\r\n\r\n
-C 003 CLOSE-STATEMENT\r\nSTATEMENT-ID:2088\r\n\r\n
+S 002 OK\r\nStatement-ID:1323\r\nCommand-Count:1\r\nResult-Type:Result-Set \r\nColumn-Count:6 \r\nRow-Count:0 \r\nColumn-Types:VK_LONG VK_TEXT VK_REAL VK_BOOLEAN VK_REAL VK_TIME \r\nColumn-Aliases-Base64:W2lkXSBbbmFtZV0gW2Ftb3VudF0gW2ZsYWddIFtwcmljZV0gW2Jvcm5dIA==\r\nColumn-Updateability: Y Y Y Y Y Y\r\nRow-Count-Sent:0\r\n\r\n
+C 003 CLOSE-STATEMENT\r\nSTATEMENT-ID:1323\r\n\r\n
 S 003 OK\r\n\r\n
 C 004 LOGOUT\r\n\r\n
 S 004 OK\r\n\r\n
 --
 C 001 LOGIN\r\nUSER-NAME-BASE64:RGVzaWduZXI=\r\nUSER-PASSWORD-BASE64:\r\nPREFERRED-IMAGE-TYPES:\r\nREPLY-WITH-BASE64-TEXT:Y\r\nPROTOCOL-VERSION:13.0\r\n\r\n
-S 001 OK\r\nServer-Version:13.0\r\nServer-Name:4D SQL Server\r\nProtocol-Version:13.0\r\nSession-ID:A20C036F7D61433299E7A48587B4E89B\r\nMessage:Welcome to 4D SQL Server!\r\n\r\n
+S 001 OK\r\nServer-Version:13.0\r\nServer-Name:4D SQL Server\r\nProtocol-Version:13.0\r\nSession-ID:1154959AE3E44B0FB15E4D835AFB4A60\r\nMessage:Welcome to 4D SQL Server!\r\n\r\n
 C 002 EXECUTE-STATEMENT\r\nSTATEMENT-BASE64:U0VMRUNUICogRlJPTSB0X3NwYXJrX291dCBMSU1JVCAw\r\nOutput-Mode:release\r\nFIRST-PAGE-SIZE:100\r\n\r\n
-S 002 OK\r\nStatement-ID:2089\r\nCommand-Count:1\r\nResult-Type:Result-Set \r\nColumn-Count:6 \r\nRow-Count:0 \r\nColumn-Types:VK_LONG VK_TEXT VK_REAL VK_BOOLEAN VK_REAL VK_TIME \r\nColumn-Aliases-Base64:W2lkXSBbbmFtZV0gW2Ftb3VudF0gW2ZsYWddIFtwcmljZV0gW2Jvcm5dIA==\r\nColumn-Updateability: Y Y Y Y Y Y\r\nRow-Count-Sent:0\r\n\r\n
-C 003 CLOSE-STATEMENT\r\nSTATEMENT-ID:2089\r\n\r\n
+S 002 OK\r\nStatement-ID:1324\r\nCommand-Count:1\r\nResult-Type:Result-Set \r\nColumn-Count:6 \r\nRow-Count:0 \r\nColumn-Types:VK_LONG VK_TEXT VK_REAL VK_BOOLEAN VK_REAL VK_TIME \r\nColumn-Aliases-Base64:W2lkXSBbbmFtZV0gW2Ftb3VudF0gW2ZsYWddIFtwcmljZV0gW2Jvcm5dIA==\r\nColumn-Updateability: Y Y Y Y Y Y\r\nRow-Count-Sent:0\r\n\r\n
+C 003 CLOSE-STATEMENT\r\nSTATEMENT-ID:1324\r\n\r\n
 S 003 OK\r\n\r\n
 C 004 LOGOUT\r\n\r\n
 S 004 OK\r\n\r\n
 --
 C 001 LOGIN\r\nUSER-NAME-BASE64:RGVzaWduZXI=\r\nUSER-PASSWORD-BASE64:\r\nPREFERRED-IMAGE-TYPES:\r\nREPLY-WITH-BASE64-TEXT:Y\r\nPROTOCOL-VERSION:13.0\r\n\r\n
-S 001 OK\r\nServer-Version:13.0\r\nServer-Name:4D SQL Server\r\nProtocol-Version:13.0\r\nSession-ID:ED448F84F9C446FC9FD9530F642517B1\r\nMessage:Welcome to 4D SQL Server!\r\n\r\n
+S 001 OK\r\nServer-Version:13.0\r\nServer-Name:4D SQL Server\r\nProtocol-Version:13.0\r\nSession-ID:9000BECD5F7242C69A5B4D9B76376014\r\nMessage:Welcome to 4D SQL Server!\r\n\r\n
 C 002 EXECUTE-STATEMENT\r\nSTATEMENT-BASE64:U0VMRUNUIFtpZF0sW25hbWVdLFthbW91bnRdLFtmbGFnXSxbcHJpY2VdLFtib3JuXSBGUk9NIHRfc3Bhcmtfb3V0ICAgICAg\r\nOutput-Mode:release\r\nFIRST-PAGE-SIZE:100\r\n\r\n
-S 002 OK\r\nStatement-ID:2090\r\nCommand-Count:1\r\nResult-Type:Result-Set \r\nColumn-Count:6 \r\nRow-Count:4 \r\nColumn-Types:VK_LONG VK_TEXT VK_REAL VK_BOOLEAN VK_REAL VK_TIME \r\nColumn-Aliases-Base64:W0lEXSBbTkFNRV0gW0FNT1VOVF0gW0ZMQUddIFtQUklDRV0gW0JPUk5dIA==\r\nColumn-Updateability: Y Y Y Y Y Y\r\nRow-Count-Sent:4\r\n\r\n1\000\000\000\0001\001\000\000\0001\375\377\377\377o\000n\000e\0001\000\000\000\000\000\000\370?1\001\0001\000\000\000\000\000\200(@1\350\007\002\035\000\000\000\0001\001\000\000\0001\002\000\000\000000001\002\000\000\0001\001\000\000\0001\375\377\377\377o\000n\000e\0001\000\000\000\000\000\000\370?1\001\0001\000\000\000\000\000\200(@1\350\007\002\035\000\000\000\0001\003\000\000\0001\002\000\000\00000000
-C 003 CLOSE-STATEMENT\r\nSTATEMENT-ID:2090\r\n\r\n
+S 002 OK\r\nStatement-ID:1325\r\nCommand-Count:1\r\nResult-Type:Result-Set \r\nColumn-Count:6 \r\nRow-Count:4 \r\nColumn-Types:VK_LONG VK_TEXT VK_REAL VK_BOOLEAN VK_REAL VK_TIME \r\nColumn-Aliases-Base64:W0lEXSBbTkFNRV0gW0FNT1VOVF0gW0ZMQUddIFtQUklDRV0gW0JPUk5dIA==\r\nColumn-Updateability: Y Y Y Y Y Y\r\nRow-Count-Sent:4\r\n\r\n1\000\000\000\0001\001\000\000\0001\375\377\377\377o\000n\000e\0001\000\000\000\000\000\000\370?1\001\0001\000\000\000\000\000\200(@1\350\007\002\035\000\000\000\0001\001\000\000\0001\002\000\000\000000001\002\000\000\0001\001\000\000\0001\375\377\377\377o\000n\000e\0001\000\000\000\000\000\000\370?1\001\0001\000\000\000\000\000\200(@1\350\007\002\035\000\000\000\0001\003\000\000\0001\002\000\000\00000000
+C 003 CLOSE-STATEMENT\r\nSTATEMENT-ID:1325\r\n\r\n
 S 003 OK\r\n\r\n
 C 004 LOGOUT\r\n\r\n
 S 004 OK\r\n\r\n
 --
 C 001 LOGIN\r\nUSER-NAME-BASE64:RGVzaWduZXI=\r\nUSER-PASSWORD-BASE64:\r\nPREFERRED-IMAGE-TYPES:\r\nREPLY-WITH-BASE64-TEXT:Y\r\nPROTOCOL-VERSION:13.0\r\n\r\n
-S 001 OK\r\nServer-Version:13.0\r\nServer-Name:4D SQL Server\r\nProtocol-Version:13.0\r\nSession-ID:BF18C0DFD3054833BCD45664B4335231\r\nMessage:Welcome to 4D SQL Server!\r\n\r\n
+S 001 OK\r\nServer-Version:13.0\r\nServer-Name:4D SQL Server\r\nProtocol-Version:13.0\r\nSession-ID:7BC432908CB94FC6998BFD4C2A3F6715\r\nMessage:Welcome to 4D SQL Server!\r\n\r\n
 C 002 EXECUTE-STATEMENT\r\nSTATEMENT-BASE64:RFJPUCBUQUJMRSB0X3NwYXJrX291dA==\r\nOutput-Mode:release\r\nFIRST-PAGE-SIZE:100\r\n\r\n
-S 002 OK\r\nStatement-ID:2091\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\001\000\000\000\000\000\000\000
-C 003 CLOSE-STATEMENT\r\nSTATEMENT-ID:2091\r\n\r\n
+S 002 OK\r\nStatement-ID:1326\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\001\000\000\000\000\000\000\000
+C 003 CLOSE-STATEMENT\r\nSTATEMENT-ID:1326\r\n\r\n
 S 003 OK\r\n\r\n
 C 004 LOGOUT\r\n\r\n
 S 004 OK\r\n\r\n

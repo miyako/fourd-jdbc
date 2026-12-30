@@ -20,6 +20,7 @@ import java.util.Base64;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Queue;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -37,7 +38,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * SELECT FAIL n    error n
  * </pre>
  *
- * Everything else has an update count of 1.
+ * UPDATE takes the same words, except for ROWS. Everything else has an update count of 1.
  */
 public final class FakeServer implements Closeable {
     private final ServerSocket listener;
@@ -46,6 +47,10 @@ public final class FakeServer implements Closeable {
     public final AtomicInteger connections = new AtomicInteger();
     /** Results that were opened and not closed. */
     public final AtomicInteger openResults = new AtomicInteger();
+    /** Takes all statements in the order they come, if there is one. */
+    public volatile Queue<String> log;
+    /** A statement that fails with error 1. */
+    public volatile String failing;
 
     public FakeServer() throws IOException {
         listener = new ServerSocket(0, 200, InetAddress.getByName("127.0.0.1"));
@@ -147,7 +152,14 @@ public final class FakeServer implements Closeable {
                         String sql = new String(Base64.getDecoder().decode(headers.get("STATEMENT-BASE64")),
                                 StandardCharsets.UTF_8);
                         String[] words = sql.split("\\s+");
-                        String action = words.length > 1 && words[0].equals("SELECT") ? words[1] : "";
+                        String action = words.length > 1 && words[0].matches("SELECT|UPDATE") ? words[1] : "";
+                        Queue<String> to = log;
+                        if (to != null) {
+                            to.add(sql);
+                        }
+                        if (sql.equals(failing)) {
+                            words = new String[] {"SELECT", action = "FAIL", "1"};
+                        }
                         int rows = 1;
                         switch (action) {
                             case "HANG": in.read(); return;

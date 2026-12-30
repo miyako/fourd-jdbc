@@ -286,6 +286,11 @@ final class Session {
         }
     }
 
+    /** Closes the connection without a word to the server, which then rolls back. The lock must be held. */
+    void drop() {
+        release(false);
+    }
+
     /** The lock must be held. */
     private void release(boolean logOut) {
         closed = true;
