@@ -307,12 +307,7 @@ class ConnectionTest {
             server.failing = START;
             assertEquals(1, assertThrows(SQLException.class, () -> s.executeUpdate("UPDATE t")).getErrorCode());
             saw(START);
-            server.failing = ROLLBACK;
-            SQLException e = assertThrows(SQLException.class, () -> s.executeUpdate("UPDATE FAIL 1113"));
-            assertEquals(1113, e.getErrorCode());
-            assertEquals(1, e.getSuppressed().length);
             server.failing = null;
-            server.log.clear();
 
             /* None within another one. */
             s.execute(START);
@@ -324,6 +319,41 @@ class ConnectionTest {
             s.executeUpdate("UPDATE t");
             db.commit();
             saw(START, "UPDATE t", "UPDATE t", COMMIT);
+        }
+    }
+
+    /** The transaction may still be open, and would swallow whatever follows. Only the end of the connection helps. */
+    @Test
+    void refusedRollback() throws Exception {
+        server.log = new ConcurrentLinkedQueue<>();
+        server.failing = ROLLBACK;
+        for (String mode : new String[] {"own", "by hand", "nested", "auto-commit off", "rollback()"}) {
+            try (Connection c = DriverManager.getConnection(server.url()); Statement s = c.createStatement()) {
+                int expected = 1113;
+                if (mode.equals("by hand") || mode.equals("nested")) {
+                    s.execute(START);
+                    if (mode.equals("nested")) {
+                        s.execute(START);
+                    }
+                } else if (!mode.equals("own")) {
+                    c.setAutoCommit(false);
+                }
+                SQLException e;
+                if (mode.equals("rollback()")) {
+                    s.executeUpdate("UPDATE t");
+                    e = assertThrows(SQLException.class, c::rollback, mode);
+                    expected = 1;
+                } else {
+                    e = assertThrows(SQLException.class, () -> s.executeUpdate("UPDATE FAIL 1113"), mode);
+                }
+                assertEquals(expected, e.getErrorCode(), mode);
+                assertEquals(1, e.getSuppressed().length, mode);
+                assertTrue(c.isClosed(), mode);
+                server.log.clear();
+                assertThrows(SQLException.class, () -> s.executeUpdate("INSERT INTO t (a) VALUES (1)"), mode);
+                assertThrows(SQLNonTransientConnectionException.class, c::createStatement, mode);
+                saw();
+            }
         }
     }
 

@@ -135,13 +135,7 @@ final class FourdConnection implements Connection {
             session.execute(statement, timeout, "COMMIT TRANSACTION", new byte[0], 1);
             return answer;
         } catch (SQLException e) {
-            if (!session.isClosed()) {
-                try {
-                    session.execute(statement, timeout, "ROLLBACK TRANSACTION", new byte[0], 1);
-                } catch (SQLException e2) {
-                    e.addSuppressed(e2);
-                }
-            }
+            undo(statement, timeout, e);
             throw e;
         }
     }
@@ -160,12 +154,24 @@ final class FourdConnection implements Connection {
         int open = transactions;
         transactions = 0;
         undone = open;
-        for (int i = 0; i < open && !session.isClosed(); i++) {
-            try {
-                session.execute(null, 0, "ROLLBACK TRANSACTION", new byte[0], 1);
-            } catch (SQLException e) {
-                error.addSuppressed(e);
-            }
+        for (int i = 0; i < open; i++) {
+            undo(null, 0, error);
+        }
+    }
+
+    /**
+     * Sends a ROLLBACK because of the error. If the server refuses it, the transaction may still be open, and
+     * whatever follows would be lost in it, so the connection is closed.
+     */
+    private void undo(Object statement, int timeout, SQLException error) {
+        if (session.isClosed()) {
+            return;
+        }
+        try {
+            session.execute(statement, timeout, "ROLLBACK TRANSACTION", new byte[0], 1);
+        } catch (SQLException e) {
+            error.addSuppressed(e);
+            session.drop();
         }
     }
 

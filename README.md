@@ -100,6 +100,8 @@ The same holds for a transaction that you start with `START TRANSACTION` in SQL.
 
 With auto-commit on, `UPDATE`, `DELETE`, `INSERT ... SELECT` and an `INSERT` of several rows change all of their rows or none. 4D itself would keep the rows it had changed before an error, so the driver puts each of these statements into a transaction of its own. That takes two more short requests: 0.4 ms instead of 0.15 ms for an `UPDATE` of one row on the same computer, more over a network. Many of them are faster within one transaction. In a batch each statement is still on its own.
 
+Should 4D refuse the rollback after a failure, the driver closes the connection, which makes 4D roll back.
+
 A rollback does not undo `CREATE TABLE` and the like. The isolation level is always `READ_COMMITTED`. There are no savepoints.
 
 If the very first record that a table has ever had is rolled back, 4D 21 can no longer read the table (error 1220).

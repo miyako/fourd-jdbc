@@ -7,6 +7,7 @@
 
 What behaves differently:
 
+- If 4D refuses the rollback after a failure, the connection is closed, so that nothing can get lost in a transaction still open.
 - After such a failure statements are refused with SQLSTATE `25P02` until each of the nested transactions has been ended. `rollback()` still ends all of them.
 
 ## 0.1.0

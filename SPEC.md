@@ -57,7 +57,7 @@ An empty 4D date is NULL. Dates never pass through a time zone. The conversion t
 
 **Transactions.** 4D rolls a transaction back when a statement in it fails, and commits later statements one by one (A.3). After a failure the driver therefore refuses statements with 25P02 until `rollback()`; `commit()` throws 40000. `START TRANSACTION` is sent before the first statement, not by `setAutoCommit(false)`. Transactions started in SQL are counted whatever the auto-commit mode. A failure undoes all that are nested, and the driver refuses statements until each has been ended.
 
-With auto-commit on and no transaction open, `UPDATE`, `DELETE`, `INSERT ... SELECT` and `INSERT` with several rows are sent between `START TRANSACTION` and `COMMIT TRANSACTION`, or `ROLLBACK TRANSACTION` after an error, which is still the one reported. Time limits and `cancel` close the connection, so that the server rolls back. Other statements are sent alone.
+With auto-commit on and no transaction open, `UPDATE`, `DELETE`, `INSERT ... SELECT` and `INSERT` with several rows are sent between `START TRANSACTION` and `COMMIT TRANSACTION`, or `ROLLBACK TRANSACTION` after an error, which is still the one reported. Time limits and `cancel` close the connection, so that the server rolls back. So does a refused ROLLBACK after a failure. Other statements are sent alone.
 
 Exceptions are the standard subclasses (`SQLSyntaxErrorException`, `SQLIntegrityConstraintViolationException`, `SQLNonTransientConnectionException`, `SQLTimeoutException`, …) with SQLState and 4D's number as vendor code.
 
