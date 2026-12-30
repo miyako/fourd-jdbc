@@ -18,7 +18,7 @@ The driver is a sibling of [PDO_4D](https://github.com/miyako/PDO_4D) and uses [
 
 ## Install
 
-Put `fourd-jdbc-<version>.jar` from the [releases](https://github.com/miyako/fourd-jdbc/releases) on the class path. If there is no release yet, build it as described under [Developing](#developing). It has no dependencies, needs Java 11 or later, and contains native libraries for
+Put `fourd-jdbc-<version>.jar` from the [releases](https://github.com/miyako/fourd-jdbc/releases) on the class path. It has no dependencies, needs Java 11 or later, and contains native libraries for
 
 - macOS 13 or later, Apple silicon and Intel
 - Windows x64
