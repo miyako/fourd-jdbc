@@ -71,4 +71,20 @@ class SqlTest {
         becomes("SELECT a FROM t", "select * from ( SELECT a FROM t) \"q\"");
         becomes("SELECT * FROM (SELECT a FROM t) q WHERE a = 1", "SELECT * FROM (SELECT a FROM t) q WHERE a = 1");
     }
+
+    private static void several(boolean expected, String... statements) throws SQLException {
+        for (String sql : statements) {
+            assertEquals(expected, Sql.of(sql, true).changesSeveralRows(), sql);
+        }
+    }
+
+    @Test
+    void statementsThatMayFailHalfway() throws SQLException {
+        several(true, "UPDATE t SET a = 1", " /* a */ -- b\n delete from t", "insert into t (a) select a from u",
+                "INSERT INTO t (a, b) (SELECT a, b FROM u)", "INSERT INTO t (a, b) VALUES (?, ?), (?, ?)",
+                "INSERT INTO t VALUES (f(1, 2)) /* , */ , (3)");
+        several(false, "SELECT a, b FROM t", "INSERT INTO t (a, b) VALUES (?, f(1, 2))", "CREATE TABLE t (a INT, b INT)",
+                "INSERT INTO \"select\" (a, [select, b]) VALUES ('select', '), (') -- select, a",
+                "INSERT INTO t (selected) VALUES (1);", "START TRANSACTION", "");
+    }
 }

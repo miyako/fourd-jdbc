@@ -55,7 +55,9 @@ URL `jdbc:fourd://host[:port]/[?key=value&…]` with `user, password, connectTim
 
 An empty 4D date is NULL. Dates never pass through a time zone. The conversion table of the JDBC specification is implemented for the rest, with `SQLDataException` where a value does not fit. Column lookup by label ignores case.
 
-**Transactions.** 4D rolls a transaction back when a statement in it fails, and commits later statements one by one (A.3). After a failure the driver therefore refuses statements with 25P02 until `rollback()`; `commit()` throws 40000. `START TRANSACTION` is sent before the first statement, not by `setAutoCommit(false)`.
+**Transactions.** 4D rolls a transaction back when a statement in it fails, and commits later statements one by one (A.3). After a failure the driver therefore refuses statements with 25P02 until `rollback()`; `commit()` throws 40000. `START TRANSACTION` is sent before the first statement, not by `setAutoCommit(false)`. Transactions started in SQL are counted whatever the auto-commit mode. A failure undoes all that are nested, and the driver refuses statements until each has been ended.
+
+With auto-commit on and no transaction open, `UPDATE`, `DELETE`, `INSERT ... SELECT` and `INSERT` with several rows are sent between `START TRANSACTION` and `COMMIT TRANSACTION`, or `ROLLBACK TRANSACTION` after an error, which is still the one reported. Time limits and `cancel` close the connection, so that the server rolls back. Other statements are sent alone.
 
 Exceptions are the standard subclasses (`SQLSyntaxErrorException`, `SQLIntegrityConstraintViolationException`, `SQLNonTransientConnectionException`, `SQLTimeoutException`, …) with SQLState and 4D's number as vendor code.
 
@@ -131,6 +133,7 @@ From PDO_4D (tested against 4D 21.2) and tabularis-4d. Confirm each point agains
 - `COUNT(*)` can be NULL instead of 0 when nothing matches.
 - Transactions: `START TRANSACTION`, `COMMIT TRANSACTION`, `ROLLBACK TRANSACTION`. Isolation levels cannot be chosen. A server has one database; there is no `USE`.
 - (†) **A statement that fails rolls back the innermost open transaction and ends it, without saying so.** Later statements are committed at once, and ROLLBACK does not undo them. Errors in the data of a row (status 0xFF) leave it open. DDL is not undone. LOGOUT and a lost connection roll back. START TRANSACTION can be nested; SAVEPOINT does not exist. Results stay readable after the end of the transaction.
+- (†) **Outside of a transaction, a statement that fails halfway keeps the rows it has changed**: `UPDATE t SET v = 100 / n` those before the first `n = 0`, `INSERT ... SELECT` and `INSERT ... VALUES (...), (...)` those before a duplicate key. Within a transaction ROLLBACK undoes them, also in a table that never had a record. 4D's setting "SQL Autocommit" (off by default) has the same effect.
 - Rolling back the first record a table ever had leaves the table unreadable (4D 21.2; a server error, 1220).
 - (†) `CREATE UNIQUE INDEX` is accepted, but duplicates are too, and `_USER_INDEXES` says not unique. `PRIMARY KEY` works.
 - (†) CREATE TABLE knows INT, SMALLINT, BYTE, INT64, REAL, BOOLEAN, VARCHAR(n), TEXT, UUID, TIMESTAMP (a date), INTERVAL (a time), BLOB, PICTURE; NUMERIC becomes INT64. It rejects DECIMAL, CHAR, DATE, TIME, INTEGER, BIGINT, OBJECT, DEFAULT.

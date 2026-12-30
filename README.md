@@ -96,6 +96,10 @@ In the URL, `jdbc:fourd://host:port/?name=value&…` with special characters per
 
 If a statement fails inside a transaction, 4D rolls the transaction back at once, and would commit each later statement by itself. The driver does not let that happen: after a failure every statement throws an exception with SQLSTATE `25P02` until you call `rollback()`, and `commit()` throws an `SQLTransactionRollbackException`.
 
+The same holds for a transaction that you start with `START TRANSACTION` in SQL. With auto-commit on, end it in SQL as well. If transactions are nested, a failure undoes all of them, and each one has to be ended by its own `ROLLBACK TRANSACTION`; with auto-commit off, `rollback()` ends them all.
+
+With auto-commit on, `UPDATE`, `DELETE`, `INSERT ... SELECT` and an `INSERT` of several rows change all of their rows or none. 4D itself would keep the rows it had changed before an error, so the driver puts each of these statements into a transaction of its own. That takes two more short requests: 0.4 ms instead of 0.15 ms for an `UPDATE` of one row on the same computer, more over a network. Many of them are faster within one transaction. In a batch each statement is still on its own.
+
 A rollback does not undo `CREATE TABLE` and the like. The isolation level is always `READ_COMMITTED`. There are no savepoints.
 
 If the very first record that a table has ever had is rolled back, 4D 21 can no longer read the table (error 1220).

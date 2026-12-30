@@ -43,9 +43,9 @@ final class FourdConnection implements Connection {
     private int transactions;
     /**
      * 4D ends the transaction when a statement fails, and would commit whatever follows at once. So nothing
-     * may follow until the program has noticed.
+     * may follow until the program has noticed: this many transactions are gone that it has yet to end.
      */
-    private boolean aborted;
+    private int undone;
 
     private volatile boolean readOnly;
     private volatile SQLWarning warnings;
@@ -80,17 +80,18 @@ final class FourdConnection implements Connection {
         session.lock();
         try {
             checkOpen();
-            if (aborted) {
+            if (undone > 0) {
                 if (verb.equals("ROLLBACK")) {
-                    aborted = false;
+                    undone--;
                     return Answer.NOTHING;
                 }
                 if (verb.equals("COMMIT")) {
-                    aborted = false;
+                    undone--;
                     throw rolledBack();
                 }
-                throw Errors.of("25P02",
-                        "4D has rolled back the transaction because a statement failed; call rollback() to go on");
+                throw Errors.of("25P02", "4D has rolled back the transaction because a statement failed; "
+                        + (autoCommit ? "execute ROLLBACK TRANSACTION for each one that was started"
+                        : "call rollback()") + " to go on");
             }
             boolean ends = verb.equals("COMMIT") || verb.equals("ROLLBACK");
             if (!autoCommit && transactions == 0) {
@@ -100,6 +101,9 @@ final class FourdConnection implements Connection {
                 if (!verb.equals("START")) {
                     begin(statement, timeout);
                 }
+            }
+            if (autoCommit && transactions == 0 && sql.changesSeveralRows()) {
+                return allOrNothing(statement, timeout, text, encoded, pageSize);
             }
             Answer answer;
             try {
@@ -119,6 +123,29 @@ final class FourdConnection implements Connection {
         }
     }
 
+    /**
+     * Outside of a transaction 4D keeps the rows that a statement has changed before it fails. If the connection
+     * is lost on the way, or closed by a time limit, the server rolls back.
+     */
+    private Answer allOrNothing(Object statement, int timeout, String text, byte[] parameters, int pageSize)
+            throws SQLException {
+        session.execute(statement, timeout, "START TRANSACTION", new byte[0], 1);
+        try {
+            Answer answer = new Answer(session.execute(statement, timeout, text, parameters, pageSize));
+            session.execute(statement, timeout, "COMMIT TRANSACTION", new byte[0], 1);
+            return answer;
+        } catch (SQLException e) {
+            if (!session.isClosed()) {
+                try {
+                    session.execute(statement, timeout, "ROLLBACK TRANSACTION", new byte[0], 1);
+                } catch (SQLException e2) {
+                    e.addSuppressed(e2);
+                }
+            }
+            throw e;
+        }
+    }
+
     private void begin(Object statement, int timeout) throws SQLException {
         session.execute(statement, timeout, "START TRANSACTION", new byte[0], 1);
         transactions = 1;
@@ -132,7 +159,7 @@ final class FourdConnection implements Connection {
         /* The innermost is gone already. One ROLLBACK too many does no harm. */
         int open = transactions;
         transactions = 0;
-        aborted = true;
+        undone = open;
         for (int i = 0; i < open && !session.isClosed(); i++) {
             try {
                 session.execute(null, 0, "ROLLBACK TRANSACTION", new byte[0], 1);
@@ -398,7 +425,7 @@ final class FourdConnection implements Connection {
         try {
             checkOpen();
             if (on != autoCommit) {
-                if (transactions > 0 || aborted) {
+                if (transactions > 0 || undone > 0) {
                     end(true);
                 }
                 autoCommit = on;
@@ -443,8 +470,8 @@ final class FourdConnection implements Connection {
     }
 
     private void end(boolean commit) throws SQLException {
-        if (aborted) {
-            aborted = false;
+        if (undone > 0) {
+            undone = 0;
             if (commit) {
                 throw rolledBack();
             }
@@ -455,7 +482,7 @@ final class FourdConnection implements Connection {
                 session.execute(null, 0, commit ? "COMMIT TRANSACTION" : "ROLLBACK TRANSACTION", new byte[0], 1);
             } catch (SQLException e) {
                 failed(e);
-                aborted = false; /* this exception is the notice */
+                undone = 0; /* this exception is the notice */
                 throw e;
             }
             transactions--;

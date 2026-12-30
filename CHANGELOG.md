@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- With auto-commit on, `UPDATE`, `DELETE`, `INSERT ... SELECT` and an `INSERT` of several rows change all of their rows or none. 4D kept the rows it had changed before an error. This costs two more short requests for each of these statements.
+- After a failure in nested transactions started in SQL, one `ROLLBACK TRANSACTION` was enough for the driver to go on. What followed was stored at once, although the program was still in the outer transaction.
+
+What behaves differently:
+
+- After such a failure statements are refused with SQLSTATE `25P02` until each of the nested transactions has been ended. `rollback()` still ends all of them.
+
 ## 0.1.0
 
 First version, built on SQLlib_4D 2.0.2.

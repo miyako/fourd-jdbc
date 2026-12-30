@@ -21,7 +21,10 @@ import java.sql.SQLException;
 import java.sql.SQLNonTransientConnectionException;
 import java.sql.SQLTimeoutException;
 import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -269,5 +272,81 @@ class ConnectionTest {
             assertThrows(BatchUpdateException.class, s::executeBatch);
             assertEquals("'it''s'", s.enquoteLiteral("it's"));
         }
+    }
+
+    /** The server saw these statements; the list starts anew. */
+    private void saw(String... statements) {
+        assertEquals(Arrays.asList(statements), new ArrayList<>(server.log));
+        server.log.clear();
+    }
+
+    private static final String START = "START TRANSACTION";
+    private static final String COMMIT = "COMMIT TRANSACTION";
+    private static final String ROLLBACK = "ROLLBACK TRANSACTION";
+
+    /** With auto-commit, statements that may fail halfway get a transaction of their own. */
+    @Test
+    void ownTransactions() throws Exception {
+        server.log = new ConcurrentLinkedQueue<>();
+        try (Statement s = db.createStatement()) {
+            assertEquals(1, s.executeUpdate("UPDATE t"));
+            saw(START, "UPDATE t", COMMIT);
+            s.executeUpdate("INSERT INTO t (a) VALUES (1)");
+            s.executeQuery("SELECT ROWS 1").close();
+            saw("INSERT INTO t (a) VALUES (1)", "SELECT ROWS 1");
+            s.addBatch("DELETE FROM t");
+            s.addBatch("UPDATE FAIL 1113");
+            s.addBatch("DELETE FROM u");
+            assertEquals(1, assertThrows(BatchUpdateException.class, s::executeBatch).getUpdateCounts().length);
+            saw(START, "DELETE FROM t", COMMIT, START, "UPDATE FAIL 1113", ROLLBACK);
+
+            /* Whatever fails, the first error is reported, and nothing stays open. */
+            server.failing = COMMIT;
+            assertEquals(1, assertThrows(SQLException.class, () -> s.executeUpdate("UPDATE t")).getErrorCode());
+            saw(START, "UPDATE t", COMMIT, ROLLBACK);
+            server.failing = START;
+            assertEquals(1, assertThrows(SQLException.class, () -> s.executeUpdate("UPDATE t")).getErrorCode());
+            saw(START);
+            server.failing = ROLLBACK;
+            SQLException e = assertThrows(SQLException.class, () -> s.executeUpdate("UPDATE FAIL 1113"));
+            assertEquals(1113, e.getErrorCode());
+            assertEquals(1, e.getSuppressed().length);
+            server.failing = null;
+            server.log.clear();
+
+            /* None within another one. */
+            s.execute(START);
+            s.executeUpdate("UPDATE t");
+            s.execute(COMMIT);
+            saw(START, "UPDATE t", COMMIT);
+            db.setAutoCommit(false);
+            s.executeUpdate("UPDATE t");
+            s.executeUpdate("UPDATE t");
+            db.commit();
+            saw(START, "UPDATE t", "UPDATE t", COMMIT);
+        }
+    }
+
+    /** The connection is gone, and the transaction with it. */
+    @Test
+    void interruptedOwnTransactions() throws Exception {
+        server.log = new ConcurrentLinkedQueue<>();
+        try (Statement s = db.createStatement()) {
+            s.setQueryTimeout(1);
+            assertThrows(SQLTimeoutException.class, () -> s.executeUpdate("UPDATE HANG"));
+        }
+        assertTrue(db.isClosed());
+        saw(START, "UPDATE HANG");
+        try (Connection other = DriverManager.getConnection(server.url()); Statement s = other.createStatement()) {
+            later(300, s);
+            assertEquals("57014", assertThrows(SQLException.class, () -> s.executeUpdate("UPDATE HANG")).getSQLState());
+            assertTrue(other.isClosed());
+        }
+        saw(START, "UPDATE HANG");
+        try (Connection other = DriverManager.getConnection(server.url()); Statement s = other.createStatement()) {
+            assertEquals("08S01", assertThrows(SQLException.class, () -> s.executeUpdate("UPDATE DROP")).getSQLState());
+            assertTrue(other.isClosed());
+        }
+        saw(START, "UPDATE DROP");
     }
 }
