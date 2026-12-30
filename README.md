@@ -89,6 +89,7 @@ In the URL, `jdbc:fourd://host:port/?name=value&…` with special characters per
 - There is no `UNION`, no `SELECT` without `FROM`, no `||`, and no query in the place of a table: `FROM (SELECT …)`. Of these the driver translates only `SELECT * FROM (SELECT …) alias`. Use a view.
 - `COUNT(*)` is NULL instead of 0 if nothing matches; `getInt` returns 0.
 - 4D 21 accepts `CREATE UNIQUE INDEX`, but lets duplicates in. `PRIMARY KEY` works.
+- After an insert that was undone because of a duplicate key, 4D 21 can refuse that key even once the row that had it is deleted.
 - `VARCHAR(n)` cuts off longer text without an error.
 - One statement per call.
 
