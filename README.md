@@ -105,7 +105,7 @@ Should 4D refuse the rollback after a failure, the driver closes the connection,
 
 A rollback does not undo `CREATE TABLE` and the like. The isolation level is always `READ_COMMITTED`. There are no savepoints.
 
-If the very first record that a table has ever had is rolled back, 4D 21 can no longer read the table (error 1220).
+If the first record that a table has ever had is read inside the transaction that added it, and then rolled back, 4D 21 cannot read the table (error 1220) until another record is added.
 
 ## Errors
 
