@@ -3,8 +3,7 @@
  *
  * The public API cannot say which picture formats are wanted, change the page
  * size of an open connection, or drop a connection without a logout. It also
- * connects with select(), which writes past the end of its fd_set if the
- * process has 1024 or more files open.
+ * applies the time limit for connecting to each address of a host anew.
  *
  * Copyright (c) 2026 Keisuke Miyako
  * SPDX-License-Identifier: MIT

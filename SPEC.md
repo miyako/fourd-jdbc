@@ -90,14 +90,14 @@ Accepted when: the suite passes on all five platforms and four Java versions fro
 
 ## A.1 Foundation
 
-- Built on [SQLlib_4D](https://github.com/miyako/SQLlib_4D) (`lib4d_sql`, C, multi-licensed, used under BSD), as a git submodule at `third_party/SQLlib_4D`, pinned to a release tag. Start with **v2.0.1** if it has been released, otherwise v2.0.0 and move up when it is. Nothing in the submodule is edited here; defects go upstream.
+- Built on [SQLlib_4D](https://github.com/miyako/SQLlib_4D) (`lib4d_sql`, C, multi-licensed, used under BSD), as a git submodule at `third_party/SQLlib_4D`, pinned to a release tag. Now **v2.0.2**; move up with each release. Nothing in the submodule is edited here; defects go upstream.
 - `FOURD_OPTIONS` (host, TLS, page size, protocol version) and the public `FOURD_API` functions in `lib4d_sql/fourd.h` are the only interface used, wherever that is enough. Where it is not, isolate the use of internals in one file and list it in the README's developer section.
 - The library is linked statically into the binary. Only the entry points the host needs are exported (macOS `-exported_symbol`, Linux version script, Windows `.def`), so that names never clash with other modules in the process.
 - A connection is not thread safe. The binding serialises calls on one connection, and never holds a runtime-wide lock (GIL and the like) while waiting for the network.
 - New code is written from scratch under the MIT licence, "Copyright (c) 2026 Keisuke Miyako". Code is not copied from other drivers. `THIRD_PARTY_NOTICES.md` covers SQLlib_4D and, in binaries, OpenSSL.
 - [PDO_4D](https://github.com/miyako/PDO_4D) (MIT, same owner) is the reference implementation for behaviour, tests, build scripts and release workflow. Read it first; its solutions may be reused.
 
-- (†) SQLlib_4D 2.0.1 connects with `select()`. In a process with 1024 or more open files that writes past the end of the `fd_set`. fourd-jdbc therefore opens the socket itself, with `poll()`.
+- (†) Up to 2.0.1 SQLlib_4D connected with `select()`, which wrote past the end of the `fd_set` in a process with 1024 or more open files; 2.0.2 uses `poll()`. fourd-jdbc opens the socket itself, also with `poll()`, so that one time limit covers all addresses of a host.
 
 ## A.2 Connection settings, the same in every sibling
 
